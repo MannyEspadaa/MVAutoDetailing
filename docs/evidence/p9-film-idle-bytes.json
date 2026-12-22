@@ -1,0 +1,14 @@
+{
+  "1440x900": {
+    "idleBytesAfter6s": 196608,
+    "afterScrollBytes": 2560285
+  },
+  "360x800": {
+    "idleBytesAfter6s": 589536,
+    "afterScrollBytes": 2662682
+  },
+  "412x823": {
+    "idleBytesAfter6s": 589824,
+    "afterScrollBytes": 2625821
+  }
+}

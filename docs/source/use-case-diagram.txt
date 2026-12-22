@@ -1,0 +1,234 @@
+Auto detailing web system: use case diagram
+Dec 11, 2026 · @Manny
+This UML use case diagram models the Auto Detailing Web System described in the requirements and use cases doc: 4 user actors, 1 external system, 40 use cases, 2 includes and 3 extends.
+Actors
+Four roles and one external system sit outside the system boundary. The requirements doc's "System" actor is the system itself, so it is not drawn as an actor.
+Actor
+Kind
+Interacts through
+Visitor
+Primary, person
+Public site, guest booking
+Customer
+Primary, person
+Customer dashboard, booking and payment
+Staff (Detailer)
+Primary, person
+Staff job board, sign-in, recording payments
+Admin (Owner)
+Primary, person
+Admin dashboard, full access
+Payment Provider
+Secondary, external system
+Card payments and refunds (NFR-6)
+No generalization is drawn between actors. The inputs don't say a Customer inherits everything a Visitor does, or that Admin covers all Staff work.
+Use case diagram
+The source below renders in any PlantUML tool, such as the PlantUML plugins for VS Code and IntelliJ. Use cases are grouped by the part of the system they belong to.
+@startuml left to right direction skinparam packageStyle rectangle  actor "Visitor" as Visitor actor "Customer" as Customer actor "Staff (Detailer)" as Staff actor "Admin (Owner)" as Admin actor "Payment Provider" as PayProv <<external system>>  rectangle "Auto Detailing Web System" {    package "Public Site" {     usecase "Browse Services and Prices" as UC_Browse     usecase "View Gallery and Reviews" as UC_Gallery     usecase "Send Contact Enquiry" as UC_Contact     usecase "Register Account" as UC_Register   }    package "Account Access" {     usecase "Sign In" as UC_SignIn     usecase "Reset Password" as UC_Reset   }    package "Booking and Payment" {     usecase "Book Appointment\n--\nextension points:\npayment step\nafter confirmation" as UC_Book     usecase "Rebook Past Service" as UC_Rebook     usecase "Reschedule Appointment" as UC_Resched     usecase "Cancel Appointment\n--\nextension points:\ncutoff check" as UC_Cancel     usecase "Make Card Payment" as UC_Pay     usecase "Pay Balance" as UC_PayBal     usecase "Refund Deposit" as UC_Refund     usecase "Redeem Loyalty Reward" as UC_Loyalty   }    package "Customer Dashboard" {     usecase "Manage Profile" as UC_Profile     usecase "Manage Vehicles" as UC_Vehicles     usecase "Track Job Progress" as UC_Track     usecase "View Service History" as UC_History     usecase "Download Invoice" as UC_Invoice     usecase "Leave Review" as UC_Review     usecase "Manage Membership" as UC_Membership     usecase "View Notifications" as UC_Notif     usecase "Download Personal Data" as UC_Export     usecase "Delete Account" as UC_Delete   }    package "Staff Job Board" {     usecase "Complete Assigned Job" as UC_Job   }    package "Admin Dashboard" {     usecase "View Business Overview" as UC_Overview     usecase "Manage Bookings" as UC_Bookings     usecase "Assign Job" as UC_Assign     usecase "Set Availability Rules" as UC_Avail     usecase "Manage Services and Pricing" as UC_Services     usecase "Manage Staff" as UC_Staff     usecase "Manage Customer Records" as UC_Customers     usecase "Record Payment or Refund" as UC_RecordPay     usecase "View and Export Reports" as UC_Reports     usecase "Moderate Reviews" as UC_Moderate     usecase "Manage Site Content" as UC_Content     usecase "Manage Promotions" as UC_Promo     usecase "Manage Message Templates" as UC_Templates     usecase "View Audit Log" as UC_Audit     usecase "Configure Business Settings" as UC_Settings   } }  ' Visitor Visitor -- UC_Browse Visitor -- UC_Gallery Visitor -- UC_Contact Visitor -- UC_Register Visitor -- UC_Book  ' Customer Customer -- UC_SignIn Customer -- UC_Reset Customer -- UC_Profile Customer -- UC_Vehicles Customer -- UC_Book Customer -- UC_Rebook Customer -- UC_Resched Customer -- UC_Cancel Customer -- UC_Track Customer -- UC_History Customer -- UC_PayBal Customer -- UC_Invoice Customer -- UC_Review Customer -- UC_Loyalty Customer -- UC_Membership Customer -- UC_Notif Customer -- UC_Export Customer -- UC_Delete  ' Staff Staff -- UC_SignIn Staff -- UC_Reset Staff -- UC_Job Staff -- UC_RecordPay  ' Admin Admin -- UC_SignIn Admin -- UC_Reset Admin -- UC_Overview Admin -- UC_Bookings Admin -- UC_Assign Admin -- UC_Avail Admin -- UC_Services Admin -- UC_Staff Admin -- UC_Customers Admin -- UC_RecordPay Admin -- UC_Reports Admin -- UC_Moderate Admin -- UC_Content Admin -- UC_Promo Admin -- UC_Templates Admin -- UC_Audit Admin -- UC_Settings  ' Payment Provider (secondary actor) UC_Pay -- PayProv UC_Refund -- PayProv UC_RecordPay -- PayProv  ' Include / extend UC_Book ..> UC_Pay : <<include>> UC_PayBal ..> UC_Pay : <<include>> UC_Register ..> UC_Book : <<extend>> UC_Loyalty ..> UC_Book : <<extend>> UC_Refund ..> UC_Cancel : <<extend>> @enduml
+Traceability
+Every diagram use case traces to at least one requirement. Thirteen are marked "inferred": a requirement states the goal clearly, but the source doc has no use case for it.
+Diagram use case
+Package
+Use case ID
+Requirement IDs
+Browse Services and Prices
+Public Site
+UC-01
+FR-H2, FR-H3, FR-H7
+View Gallery and Reviews
+Public Site
+UC-02
+FR-H4, FR-H5
+Send Contact Enquiry
+Public Site
+UC-03
+FR-H9
+Register Account
+Public Site
+UC-04
+FR-C1, FR-H13
+Sign In
+Account Access
+UC-05
+FR-C1
+Reset Password
+Account Access
+UC-05
+FR-C1
+Book Appointment
+Booking and Payment
+UC-07
+FR-C4, FR-C5, FR-H13
+Rebook Past Service
+Booking and Payment
+inferred
+FR-C14
+Reschedule Appointment
+Booking and Payment
+UC-08
+FR-C7
+Cancel Appointment
+Booking and Payment
+UC-08
+FR-C7
+Make Card Payment
+Booking and Payment
+from UC-07 step 7
+FR-C5, FR-C10, NFR-6
+Pay Balance
+Booking and Payment
+UC-10
+FR-C10
+Refund Deposit
+Booking and Payment
+from UC-08 alternate flow 3b
+FR-C7, FR-A9
+Redeem Loyalty Reward
+Booking and Payment
+UC-12
+FR-C12
+Manage Profile
+Customer Dashboard
+inferred
+FR-C2
+Manage Vehicles
+Customer Dashboard
+UC-06
+FR-C3
+Track Job Progress
+Customer Dashboard
+UC-09
+FR-C6, FR-C8
+View Service History
+Customer Dashboard
+inferred
+FR-C9
+Download Invoice
+Customer Dashboard
+UC-10
+FR-C10
+Leave Review
+Customer Dashboard
+UC-11
+FR-C11
+Manage Membership
+Customer Dashboard
+inferred
+FR-C13
+View Notifications
+Customer Dashboard
+inferred
+FR-C15
+Download Personal Data
+Customer Dashboard
+inferred
+FR-C16, NFR-11
+Delete Account
+Customer Dashboard
+inferred
+FR-C16, NFR-11
+Complete Assigned Job
+Staff Job Board
+UC-17
+FR-A7
+View Business Overview
+Admin Dashboard
+inferred
+FR-A1
+Manage Bookings
+Admin Dashboard
+UC-14
+FR-A2, FR-A3
+Assign Job
+Admin Dashboard
+UC-16, UC-14 step 3
+FR-A6
+Set Availability Rules
+Admin Dashboard
+UC-15
+FR-A4
+Manage Services and Pricing
+Admin Dashboard
+UC-13
+FR-A5
+Manage Staff
+Admin Dashboard
+UC-16
+FR-A6
+Manage Customer Records
+Admin Dashboard
+inferred
+FR-A8
+Record Payment or Refund
+Admin Dashboard
+UC-18, UC-17 step 5
+FR-A9
+View and Export Reports
+Admin Dashboard
+UC-19
+FR-A10
+Moderate Reviews
+Admin Dashboard
+UC-20
+FR-A11
+Manage Site Content
+Admin Dashboard
+UC-20
+FR-A12
+Manage Promotions
+Admin Dashboard
+inferred
+FR-A13
+Manage Message Templates
+Admin Dashboard
+inferred
+FR-A14
+View Audit Log
+Admin Dashboard
+inferred
+FR-A15
+Configure Business Settings
+Admin Dashboard
+inferred
+FR-A16
+Three source use cases were split because each held two separate goals: UC-05 (sign in, reset password), UC-08 (reschedule, cancel) and UC-20 (moderate reviews, manage site content).
+Relationships
+Each include and extend below is backed by a specific step or requirement. Everything else is left as independent use cases.
+Relationship
+Type
+Condition
+Evidence
+Book Appointment → Make Card Payment
+include
+Always
+Paying the deposit is a required main-flow step (UC-07 step 7); the payment provider handles cards (NFR-6)
+Pay Balance → Make Card Payment
+include
+Always
+Online balance payment uses saved cards held by the provider (FR-C10, NFR-6); cash at the shop goes through Record Payment or Refund instead
+Register Account → Book Appointment
+extend
+The booker is a guest, after confirmation
+UC-07 alternate flow 7b, FR-H13; a guest booking finishes without an account
+Redeem Loyalty Reward → Book Appointment
+extend
+Customer chooses to redeem at the payment step
+FR-C12, "redeem at checkout"
+Refund Deposit → Cancel Appointment
+extend
+Cancelled before the cutoff
+UC-08 alternate flow 3b; inside the cutoff the fee is kept and nothing is refunded
+Left out on purpose
+	•	Sign In is not included by protected use cases. A signed-in session is a prerequisite, not part of each use case's behavior.
+	•	Leave Review does not include Complete Assigned Job. A completed job is a precondition (FR-C11), not a step.
+	•	No actor generalizations. Shared permissions alone don't establish inheritance.
+Gaps and decisions
+The first two items are conflicts in the source doc. The rest are missing details that would add or change relationships.
+	•	☐ Who records payments. UC-17 step 5 says "Admin or staff records the balance payment", but UC-18 lists only Admin, and the access rules restrict staff from financial data. The diagram connects Staff to Record Payment or Refund; remove that line if staff shouldn't record payments.
+	•	☐ Who creates phone and walk-in bookings. FR-A3 says staff enter them, but UC-14 lists only Admin. Staff is not connected to Manage Bookings until this is decided.
+	•	☐ Customers on the public pages. If signed-in customers browse services and the gallery, make Customer a specialization of Visitor.
+	•	☐ Email and SMS provider. Confirmations and reminders are sent by email and SMS, but no provider is chosen. Once one is, add it as a second external system.
+	•	☐ Approving extra work. UC-17 alternate flow 3a asks the customer to approve a new total, but doesn't say what happens if they decline. Once it does, add an "Approve Additional Work" use case that extends Complete Assigned Job.
+	•	☐ Applying a discount code. FR-A13 defines discount codes, but no customer flow applies one. It would likely become another extension of Book Appointment.
+	•	☐ Gift cards. FR-H12 names gift card pages but no buyer goal, so gift cards are not in the diagram.
+	•	☐ Rebook vs. Book. Rebook Past Service stands alone. If rebooking only opens the booking wizard with details filled in, it should include Book Appointment.

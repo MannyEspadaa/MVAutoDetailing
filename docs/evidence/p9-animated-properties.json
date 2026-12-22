@@ -1,0 +1,13 @@
+{
+  "animated": [
+    "opacity",
+    "transform"
+  ],
+  "inline": [
+    "transform"
+  ],
+  "setOnce": [
+    "--film-top",
+    "--i"
+  ]
+}

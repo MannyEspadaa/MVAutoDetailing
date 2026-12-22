@@ -1,0 +1,22 @@
+{
+  "steps": 3,
+  "screens": [
+    "/book",
+    "/book/review/…",
+    "/pay/…"
+  ],
+  "scriptedMs": 1228,
+  "keystrokes": 84,
+  "clicks": 17,
+  "fieldsTyped": [
+    "Make",
+    "Model",
+    "Name",
+    "Email",
+    "Phone",
+    "Card number",
+    "Expiry (MM / YY)",
+    "Security code"
+  ],
+  "humanEstimateS": 109
+}

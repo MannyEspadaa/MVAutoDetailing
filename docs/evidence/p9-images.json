@@ -1,0 +1,29 @@
+{
+  "galleryAt1440": {
+    "url": "/media/027daffb-59b8-4493-b1a3-403cc3b11a64?w=640&f=avif",
+    "type": "image/avif",
+    "bytes": 374
+  },
+  "galleryAt360": {
+    "url": "/media/027daffb-59b8-4493-b1a3-403cc3b11a64?w=480&f=avif",
+    "type": "image/avif",
+    "bytes": 363
+  },
+  "firstScreenAt1440": [
+    {
+      "url": "/media/7633af40-2873-46fc-a5d8-68c577d3f321?w=320&f=avif",
+      "type": "image/avif",
+      "bytes": 313
+    },
+    {
+      "url": "/film/poster.webp",
+      "type": "image/webp",
+      "bytes": 12262
+    },
+    {
+      "url": "/media/8a81d474-4226-4818-a066-0fb3c7cffe45?w=320&f=avif",
+      "type": "image/avif",
+      "bytes": 340
+    }
+  ]
+}

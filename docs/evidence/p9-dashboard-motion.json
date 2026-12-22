@@ -1,0 +1,34 @@
+{
+  "admin Bookings": {
+    "longestMs": 180,
+    "fadeIn": true
+  },
+  "admin Calendar": {
+    "longestMs": 150,
+    "fadeIn": true
+  },
+  "admin Customers": {
+    "longestMs": 150,
+    "fadeIn": true
+  },
+  "admin Overview": {
+    "longestMs": 150,
+    "fadeIn": true
+  },
+  "customer Appointments": {
+    "longestMs": 180,
+    "fadeIn": true
+  },
+  "customer My garage": {
+    "longestMs": 150,
+    "fadeIn": true
+  },
+  "customer Profile": {
+    "longestMs": 150,
+    "fadeIn": true
+  },
+  "customer Overview": {
+    "longestMs": 150,
+    "fadeIn": true
+  }
+}

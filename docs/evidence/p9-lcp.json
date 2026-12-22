@@ -1,0 +1,45 @@
+{
+  "method": "Playwright Chromium, cold context, CDP network 150 ms RTT / 1.6 Mbps down / 750 kbps up, CPU ×4, 412×823 screen and viewport @1.75x, mobile (Lighthouse mobile preset values, applied rather than simulated)",
+  "runsMs": [
+    808,
+    804,
+    792,
+    804,
+    808
+  ],
+  "medianMs": 804,
+  "largestElement": [
+    "video. poster.webp",
+    "video. poster.webp",
+    "video. poster.webp",
+    "video. poster.webp",
+    "video. poster.webp"
+  ],
+  "filmPoster": [
+    {
+      "file": "poster.webp",
+      "bytes": 12262,
+      "loadedMs": 781
+    },
+    {
+      "file": "poster.webp",
+      "bytes": 12262,
+      "loadedMs": 781
+    },
+    {
+      "file": "poster.webp",
+      "bytes": 12262,
+      "loadedMs": 773
+    },
+    {
+      "file": "poster.webp",
+      "bytes": 12262,
+      "loadedMs": 781
+    },
+    {
+      "file": "poster.webp",
+      "bytes": 12262,
+      "loadedMs": 781
+    }
+  ]
+}

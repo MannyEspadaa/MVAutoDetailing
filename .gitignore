@@ -1,0 +1,16 @@
+node_modules
+.next
+.data
+test-results
+playwright-report
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+# Local tools and packaged copies.
+.claude
+.impeccable
+*.zip
+# The owner's business card has personal contact details: never publish it.
+docs/brand/source-business-card.*

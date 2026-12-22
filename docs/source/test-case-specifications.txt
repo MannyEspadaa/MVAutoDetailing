@@ -1,0 +1,2417 @@
+Auto detailing web system: test case specifications
+Dec 11, 2026 · @Manny
+These test specifications cover the Auto Detailing Web System, built from the requirements and use cases doc and the use case diagram doc. No test has been executed; statuses say only whether a case is Ready to run or Blocked by an open decision.
+Scope and open questions
+The suite has 88 test cases: 75 Ready and 13 Blocked by the open questions below. It covers the public homepage, customer dashboard, staff job board, admin dashboard, role permissions, non-functional requirements (NFR-1 to NFR-14) and the theme and motion requirements (UI-M1 to UI-M10, colour and dashboard motion rules).
+Sources
+	•	Requirements and use cases doc: FR-H1 to FR-H14, FR-C1 to FR-C16, FR-A1 to FR-A16, NFR-1 to NFR-14, UI-M1 to UI-M10, UC-01 to UC-20, the access rule under "Actors and roles", and the booking status lifecycle.
+	•	Use case diagram doc: actors, associations, 2 includes (Book Appointment and Pay Balance include Make Card Payment) and 3 extends (Register Account and Redeem Loyalty Reward extend Book Appointment; Refund Deposit extends Cancel Appointment).
+Test environment assumptions
+	•	A test instance with a payment provider in test mode and its published test cards.
+	•	A mailbox the tester can read for outgoing email.
+	•	Database read access for stored-state checks.
+	•	A way to move the system clock forward for timed behavior: the hold, the cutoff and the reminder.
+	•	All data is synthetic. Configured values the tests use: deposit $50, cancellation cutoff 24 hours, cancellation fee $25, booking horizon 30 days, slots per hour 1, buffer 30 minutes. These are test settings, not business rules.
+Open questions that affect test design
+ID
+Issue
+Sources
+Tests affected
+Q1
+Staff recording payments conflicts: UC-17 step 5 says "Admin or staff records the balance payment", but UC-18 names only Admin, the access rule limits staff financial access, and the diagram links Staff to Record Payment or Refund
+UC-17, UC-18, FR-A9, diagram: Staff–Record Payment or Refund
+TC-066 Blocked
+Q2
+FR-A3 says staff enter phone and walk-in bookings; UC-14 and the diagram give Manage Bookings to Admin only
+FR-A3, UC-14, diagram: no Staff–Manage Bookings link
+TC-058 Blocked
+Q3
+Whether a cancellation exactly at the cutoff is inside or outside it is not stated
+FR-C7, UC-08 3a/3b
+TC-033 Blocked
+Q4
+Whether the cutoff fee applies to a reschedule inside the cutoff, or only to a cancellation
+FR-C7, UC-08 3a
+TC-032 Blocked
+Q5
+Mobile service area limit is undefined, and whether mobile service is offered at all is an open owner question
+FR-H8, FR-C4, UC-07 step 4
+TC-018 Blocked
+Q6
+What happens when a customer declines extra work is undefined
+UC-17 3a, diagram gap
+TC-049 Blocked
+Q7
+SMS at launch is an open owner question
+FR-C2, UC-07 step 8
+TC-026 Blocked
+Q8
+Loyalty earning and reward value rules are undefined
+FR-C12, UC-12, extend Redeem Loyalty Reward
+TC-027 Blocked
+Q9
+Which staff permissions an admin can grant, and how, is undefined
+Access rule, FR-A6
+TC-075 Blocked
+Q10
+Rate-limit thresholds and session expiry time are undefined
+NFR-5
+TC-014 Blocked
+Q11
+"Mid-range phone", "4G" and the frame-rate measurement method are undefined
+NFR-1
+TC-076 Blocked
+Q12
+What counts as a "step", and the test participants, are undefined
+NFR-13
+TC-088 Blocked
+Q13
+Where contact-form enquiries go (email, admin dashboard) is undefined
+FR-H9, UC-03
+TC-008 Blocked
+Q14
+No customer flow applies a discount code
+FR-A13, diagram gap
+Redemption not specified; TC-069 covers creation only
+Q15
+Gift card pages have no defined behavior
+FR-H12
+Gift cards not covered
+Q16
+Password rules, deleted-account handling of past bookings, and vehicle removal with history are undefined
+FR-C1, FR-C16, FR-C3
+TC-010, TC-036, TC-046 test only the defined parts
+Q17
+Whether "about 3 MB" (NFR-2) and "wide desktops" (NFR-3) have exact limits
+NFR-2, NFR-3
+TC-077 uses 3 MB, TC-078 uses 1920 px as working values
+Q18
+Whether the 30-day booking horizon includes day 30
+FR-A4
+TC-019 tests days 29 and 31 only
+Q19
+When a cancellation fee is kept from the deposit, it is not stated whether the rest of the deposit is refunded
+FR-C7, UC-08 3a
+TC-031 does not check the remainder
+Test cases: public site
+TC-001 — Hero and sticky header show the booking entry points without scrolling
+	•	Source references — FR-H1, FR-H11; UC-01; diagram: Visitor–Browse Services and Prices
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor, not signed in; business name and hero image or video set in content management
+	•	Test data — Viewports: 360 × 800 px (phone), 1440 × 900 px (desktop)
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the homepage at 1440 × 900 without scrolling
+The hero shows a full-width car image or video, the business name, a one-line promise and a Book now button, all inside the first screen
+2
+Check the header
+It shows the logo, section links, Sign in and Book now
+3
+Scroll down two screens
+The header stays fixed at the top of the window
+4
+Click a section link in the header
+The page moves to that section
+5
+Repeat step 1 at 360 × 800
+Business name, promise and Book now are visible without scrolling; the section links are collapsed into a menu
+6
+Open the menu and pick a section
+The menu shows the section links and goes to the chosen section
+TC-002 — Services section lists every active service with price, duration, inclusions and add-ons
+	•	Source references — FR-H2, FR-H7; UC-01; diagram: Browse Services and Prices
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; services seeded through the admin dashboard
+	•	Test data — Active: "Exterior" (sedan $80, 90 min, includes hand wash and tire shine; add-on Engine bay $30); "Full detail" (sedan $220, 240 min). Hidden: "Paint correction"
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Scroll to the services section
+"Exterior" and "Full detail" are listed; "Paint correction" is not
+2
+Read the "Exterior" card
+It shows a starting price of $80, a 90-minute duration, "hand wash" and "tire shine" as inclusions, and the Engine bay add-on
+3
+Read the "Full detail" card
+It shows a starting price of $220 and a 240-minute duration
+TC-003 — Changing the vehicle type updates every service price
+	•	Source references — FR-H3; UC-01
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; "Exterior" seeded with one price per vehicle size
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+Vehicle type selected
+Expected "Exterior" price
+Sedan
+$80
+SUV
+$100
+Truck
+$110
+Van
+$120
+
+Step
+Tester action
+Expected result
+1
+In the services section, select each vehicle type in turn
+The "Exterior" price changes to the value in the table for that type, without a full page reload
+TC-004 — Before/after slider reveals each image as it is dragged
+	•	Source references — FR-H4; UC-02; diagram: View Gallery and Reviews
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; one before/after pair of the same car uploaded
+	•	Test data — Images before-01.jpg and after-01.jpg
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Scroll to the gallery
+The pair is shown with a slider handle
+2
+Drag the handle fully left, then fully right
+One end shows only the before image and the other only the after image
+3
+Repeat by touch at 360 × 800
+The handle follows the finger the same way
+TC-005 — Only approved reviews appear on the homepage, with star ratings and admin replies
+	•	Source references — FR-H5, FR-A11; UC-02, UC-20; diagram: Moderate Reviews
+	•	Test type and priority — Positive and Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin signed in; three reviews from completed bookings waiting for moderation
+	•	Test data — R1 5 stars "Spotless"; R2 4 stars "Good job"; R3 1 star "Late"
+	•	Postconditions and cleanup — Delete R1 to R3 after the test
+Step
+Tester action
+Expected result
+1
+Open the homepage reviews section before moderating
+None of R1, R2 or R3 is shown
+2
+As Admin, approve R1, approve R2 and reply "Thanks!", hide R3
+Each review shows its new state in the admin list
+3
+Reload the homepage
+R1 shows 5 stars; R2 shows 4 stars and the reply "Thanks!"; R3 is not shown
+TC-006 — Information sections and footer show the business details
+	•	Source references — FR-H6, FR-H8, FR-H10, FR-H14
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; address, hours, FAQ and policies entered in content management
+	•	Test data — Address "100 Test St"; hours Mon–Sat 8:00–18:00; mobile service: offered
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Find "How it works"
+It shows four stages: choose service, pick a time, drop off or mobile visit, drive away clean
+2
+Find the location section
+It shows "100 Test St", a map, the hours, and that mobile service is offered
+3
+Find the FAQ
+It answers the weather policy, how long a detail takes, what to remove from the car, and payment methods
+4
+Check the footer
+It shows social links, the cancellation, privacy and terms policies, and the hours; each policy link opens its page
+TC-007 — Click-to-call and click-to-text use the business phone number
+	•	Source references — FR-H9; UC-03; diagram: Send Contact Enquiry
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor on a phone or phone emulator; business phone set in settings
+	•	Test data — Business phone +1 555 0100
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Tap the call button
+The phone's dialer opens with +1 555 0100
+2
+Tap the text button
+The messaging app opens addressed to +1 555 0100
+TC-008 — Contact form enquiry reaches the business
+	•	Source references — FR-H9; UC-03
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Blocked: Q13, the destination of enquiries is undefined
+	•	Actor and preconditions — Visitor
+	•	Test data — Name "Test Visitor", email visitor01@example.test, message "Do you do boats?"
+	•	Postconditions and cleanup — Delete the enquiry
+Step
+Tester action
+Expected result
+1
+Submit the contact form with the test data
+The form confirms it was sent
+2
+Check where enquiries are delivered
+To be defined by Q13
+Test cases: account access
+TC-009 — A visitor registers and verifies their email
+	•	Source references — FR-C1; UC-04; diagram: Visitor–Register Account
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; no account for the test email
+	•	Test data — Email newcust01@example.test, password Tst-Passw0rd!91
+	•	Postconditions and cleanup — Customer account exists and is verified; delete it after the test
+Step
+Tester action
+Expected result
+1
+Open the registration page and submit the test data
+The system says a verification email was sent
+2
+Check the test mailbox
+One verification email has arrived for newcust01@example.test
+3
+Open the verification link
+The account is shown as verified
+4
+Sign in with the test data
+The customer dashboard opens
+TC-010 — Registration is refused for a duplicate or malformed email
+	•	Source references — FR-C1; UC-04
+	•	Test type and priority — Negative / Medium
+	•	Specification status — Ready (password rules are not tested: Q16)
+	•	Actor and preconditions — Visitor; existing account taken01@example.test
+	•	Test data — See the table below
+	•	Postconditions and cleanup — No new account exists
+Email entered
+Expected result
+taken01@example.test
+No second account is created; an error is shown
+not-an-email
+No account is created; an error is shown on the email field
+
+Step
+Tester action
+Expected result
+1
+Submit registration with each email and password Tst-Passw0rd!91
+The result in the table for that row
+2
+Check the user records
+Only the original taken01@example.test account exists
+TC-011 — Each role signs in to its own dashboard, and a wrong password is refused
+	•	Source references — FR-C1; UC-05; diagram: Customer, Staff, Admin–Sign In
+	•	Test type and priority — Positive and Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Verified accounts for each role
+	•	Test data — See the table below
+	•	Postconditions and cleanup — Sign out after each row
+Account
+Password
+Expected result
+cust01@example.test (Customer)
+correct
+Customer dashboard opens
+staff01@example.test (Staff)
+correct
+Admin dashboard opens with the staff job board
+admin01@example.test (Admin)
+correct
+Admin dashboard opens with the overview page
+cust01@example.test
+Wrong-Pass-1
+Sign-in is refused; no dashboard opens
+
+Step
+Tester action
+Expected result
+1
+Sign in with each row
+The result in the table for that row
+TC-012 — A customer resets a forgotten password
+	•	Source references — FR-C1; UC-05; diagram: Reset Password
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer cust02@example.test, password Old-Passw0rd!1
+	•	Test data — New password New-Passw0rd!2
+	•	Postconditions and cleanup — Password changed; set it back after the test
+Step
+Tester action
+Expected result
+1
+Request a password reset for cust02@example.test
+The system says a reset email was sent
+2
+Open the reset link from the mailbox and set New-Passw0rd!2
+The system confirms the change
+3
+Sign in with Old-Passw0rd!1
+Sign-in is refused
+4
+Sign in with New-Passw0rd!2
+The customer dashboard opens
+TC-013 — Passwords are stored hashed and pages are served only over HTTPS
+	•	Source references — NFR-5
+	•	Test type and priority — Security / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Tester with database read access; account from TC-009 data created fresh
+	•	Test data — Password Tst-Passw0rd!91
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Read the stored password value for the account
+It is not Tst-Passw0rd!91 and has a bcrypt or Argon2 hash format
+2
+Request the homepage, a dashboard page and the sign-in page over http://
+No page content is served over plain HTTP; each request ends on https://
+TC-014 — Repeated sign-in and booking attempts are rate limited, and sessions expire
+	•	Source references — NFR-5
+	•	Test type and priority — Security / High
+	•	Specification status — Blocked: Q10, no thresholds or expiry time are defined
+	•	Actor and preconditions — Customer account
+	•	Test data — To be set from Q10
+	•	Postconditions and cleanup — Wait out any lockout
+Step
+Tester action
+Expected result
+1
+Send failed sign-ins up to and one past the defined limit
+Attempts past the limit are refused for the defined period
+2
+Stay idle past the defined session lifetime, then open a dashboard page
+The session has ended and sign-in is required
+Test cases: book an appointment
+Common setup for this group: tax rate 0%, deposit $50, slots per hour 1, buffer 30 minutes, booking horizon 30 days, hours Mon–Sat 8:00–18:00. Service "Exterior" is 90 minutes, sedan $80. Add-on Engine bay is $30. One staff member, staff01, works Mon–Sat.
+TC-015 — A signed-in customer books a shop appointment and pays the deposit
+	•	Source references — FR-C4, FR-C5, NFR-6; UC-07 main flow steps 1–8 and postcondition; diagram: Customer–Book Appointment, include Make Card Payment, extend Register Account (condition not met), extend Redeem Loyalty Reward (condition not met)
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer cust01@example.test signed in, with saved sedan "2020 Honda Civic"; the chosen slot is open
+	•	Test data — Service Exterior + Engine bay; shop drop-off; next open weekday 10:00; provider test card that succeeds
+	•	Postconditions and cleanup — Booking in Booked status with $50 deposit paid; cancel it and refund in the provider dashboard afterwards
+Step
+Tester action
+Expected result
+1
+Click Book now on the customer dashboard
+The booking wizard opens
+2
+Choose the saved Civic, Exterior and Engine bay
+The price shown is $110
+3
+Choose shop drop-off
+No address is asked for
+4
+Pick the weekday 10:00 slot
+The slot is accepted and held
+5
+Review the summary without redeeming any reward
+Total $110, deposit due now $50, balance due at the visit $60
+6
+Pay with the success test card
+The provider confirms the payment; the system shows the booking as Booked
+7
+Check the screens after confirmation
+No offer to create an account is shown
+8
+Check the test mailbox
+A confirmation email for the booking arrives
+9
+As Admin, open the calendar for that day
+The booking appears at 10:00
+10
+As another customer, open the wizard for the same day
+10:00 is not offered
+11
+Check the provider test dashboard and the booking record
+One $50 payment; the booking stores the deposit as paid and a reminder scheduled 24 hours before 10:00
+TC-016 — The summary shows the correct total, deposit and balance for each vehicle size
+	•	Source references — FR-C4, FR-C5, FR-H3; UC-07 steps 3 and 7
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer signed in, with one saved vehicle of each size
+	•	Test data — Exterior, no add-ons
+	•	Postconditions and cleanup — Leave the wizard before paying; no booking is created
+Vehicle size
+Expected total
+Deposit now
+Balance at visit
+Sedan
+$80
+$50
+$30
+SUV
+$100
+$50
+$50
+Truck
+$110
+$50
+$60
+Van
+$120
+$50
+$70
+
+Step
+Tester action
+Expected result
+1
+For each row, choose the vehicle and Exterior, pick any slot, open the summary
+The summary shows that row's values
+TC-017 — A mobile booking requires an address and stores it on the booking
+	•	Source references — FR-C4, FR-C2; UC-07 step 4
+	•	Test type and priority — Positive and Negative / Medium
+	•	Specification status — Ready (service-area limits are not tested: Q5)
+	•	Actor and preconditions — Customer signed in; mobile service enabled
+	•	Test data — Address "200 Sample Ave, Testville"
+	•	Postconditions and cleanup — Cancel the booking afterwards
+Step
+Tester action
+Expected result
+1
+Choose mobile service and try to continue with the address empty
+The wizard does not move on until an address is given
+2
+Enter the test address and complete the booking
+The booking is created
+3
+Open the booking as Admin
+Location type is mobile and the address is "200 Sample Ave, Testville"
+TC-018 — A mobile address outside the service area is handled
+	•	Source references — FR-H8, FR-C4; UC-07 step 4
+	•	Test type and priority — Negative / Medium
+	•	Specification status — Blocked: Q5, no service area is defined
+	•	Actor and preconditions — Customer signed in
+	•	Test data — An address outside the area, once defined
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Choose mobile service and enter the outside address
+To be defined by Q5
+TC-019 — Offered times respect hours, closed days, buffers, staff time off and the booking horizon
+	•	Source references — FR-A4, FR-A6, FR-C4; UC-07 step 5; UC-15
+	•	Test type and priority — Boundary and Negative / High
+	•	Specification status — Ready (day 30 itself is not tested: Q18)
+	•	Actor and preconditions — Customer signed in; existing booking 10:00–11:30 on test day D; staff01 off on day E; Sunday closed
+	•	Test data — See the table below; service Exterior (90 min)
+	•	Postconditions and cleanup — N/A
+Candidate start
+Expected
+D 08:00
+Offered
+D 11:30 (no buffer after the 11:30 end)
+Not offered
+D 12:00 (buffer satisfied)
+Offered
+D 17:00 (would end 18:30, after closing)
+Not offered
+D 16:30 (ends 18:00)
+Offered
+Any Sunday
+Not offered
+Day E (staff01 off, the only staff member)
+Not offered
+Today + 29 days, open weekday
+Offered
+Today + 31 days
+Not offered
+
+Step
+Tester action
+Expected result
+1
+For each row, open the date in the wizard and look for the start time
+The time is or is not offered, as in the table
+TC-020 — A week with no open slots leads to the next available dates
+	•	Source references — UC-07 alternate flow 5a
+	•	Test type and priority — Alternate / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer signed in; every slot in week W is booked; week W+1 has open slots
+	•	Test data — Week W
+	•	Postconditions and cleanup — Remove the filler bookings
+Step
+Tester action
+Expected result
+1
+Choose week W in the wizard
+No times are offered for week W
+2
+Read what the wizard offers
+It shows the next available dates, the first of them in week W+1
+TC-021 — The slot hold lasts 10 minutes and is then released
+	•	Source references — NFR-8; UC-07 step 6, alternate flow 6a
+	•	Test type and priority — Boundary / High
+	•	Specification status — Ready (exactly 10:00 is not tested, since time-of-check precision is undefined)
+	•	Actor and preconditions — Customers A and B signed in; clock control available
+	•	Test data — See the table below; slot D 10:00
+	•	Postconditions and cleanup — Cancel any booking created
+Time since A picked the slot
+A pays at that moment
+Expected
+9 min 30 s
+Yes
+Payment succeeds; booking created for A
+10 min 30 s
+Yes
+The slot has been released; A is asked to pick a slot again and no charge is made
+
+Step
+Tester action
+Expected result
+1
+A picks D 10:00
+The slot is held
+2
+B opens D in the wizard during the hold
+10:00 is not offered to B
+3
+Move the clock per each row, then A pays
+The result in the table for that row
+4
+For the 10 min 30 s row, B reloads D
+10:00 is offered to B again
+TC-022 — Two customers cannot book the same single-capacity slot
+	•	Source references — NFR-8; UC-07 step 6
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customers A and B signed in on separate browsers; slots per hour 1
+	•	Test data — Slot D 14:00
+	•	Postconditions and cleanup — Cancel the booking created
+Step
+Tester action
+Expected result
+1
+A and B both open D in the wizard before either picks
+Both see 14:00
+2
+A picks 14:00, then B picks 14:00 within 5 seconds
+Only one of them gets the hold; the other is told the time is no longer available
+3
+The holder pays
+One booking exists at D 14:00, never two
+TC-023 — A declined card keeps the hold and the customer can retry
+	•	Source references — UC-07 alternate flow 7a; diagram: include Make Card Payment
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer signed in, slot held
+	•	Test data — Provider decline test card, then the success test card
+	•	Postconditions and cleanup — Cancel the booking created
+Step
+Tester action
+Expected result
+1
+Pay with the decline card
+An error is shown; no booking is created; the slot stays held for this customer
+2
+Pay with the success card within the hold
+The booking is created as Booked with one $50 payment; the provider shows no successful charge from step 1
+TC-024 — A guest books without an account and is offered one afterwards
+	•	Source references — FR-H13, FR-C1; UC-07 alternate flow 7b; diagram: Visitor–Book Appointment, extend Register Account (condition met)
+	•	Test type and priority — Alternate / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor, not signed in; no account for the test email
+	•	Test data — Name "Guest Tester", email guest01@example.test, phone +1 555 0101; vehicle Toyota Camry, sedan
+	•	Postconditions and cleanup — Booking exists for the guest; an account exists only if created in step 5; delete both afterwards
+Step
+Tester action
+Expected result
+1
+Click Book now, enter the vehicle, choose Exterior and a slot
+The wizard continues without asking to sign in
+2
+Try to pay with name, email or phone empty (one at a time)
+The wizard does not continue until all three are given
+3
+Enter all three and pay with the success card
+The booking is created as Booked; a confirmation email reaches guest01@example.test
+4
+Read the confirmation screen
+An offer to create an account is shown
+5
+Accept the offer and set password Tst-Passw0rd!91
+An account is created for guest01@example.test; after sign-in, the booking appears under Upcoming appointments
+TC-025 — A reminder is sent 24 hours before the appointment
+	•	Source references — UC-07 postcondition; FR-C2
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Booking for cust01 at D 10:00; email notifications on; clock control available
+	•	Test data — Clock set to D-1 09:55, then D-1 10:05
+	•	Postconditions and cleanup — Restore the clock; cancel the booking
+Step
+Tester action
+Expected result
+1
+Set the clock to D-1 09:55 and check the mailbox
+No reminder yet
+2
+Set the clock to D-1 10:05 and check the mailbox
+One reminder for the D 10:00 booking has arrived
+TC-026 — Confirmation is also sent by SMS
+	•	Source references — UC-07 step 8; FR-C2
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Blocked: Q7, SMS at launch is undecided
+	•	Actor and preconditions — Customer with SMS notifications on and a test phone number
+	•	Test data — Phone +1 555 0102
+	•	Postconditions and cleanup — Cancel the booking
+Step
+Tester action
+Expected result
+1
+Complete a booking
+A confirmation SMS reaches +1 555 0102
+TC-027 — A customer redeems a loyalty reward at checkout
+	•	Source references — FR-C12; UC-12; diagram: extend Redeem Loyalty Reward (condition met). The unmet condition is covered by TC-015 step 5
+	•	Test type and priority — Positive / Low
+	•	Specification status — Blocked: Q8, reward value and earning rules are undefined
+	•	Actor and preconditions — Customer with enough points for one reward
+	•	Test data — To be set from Q8
+	•	Postconditions and cleanup — Reset the customer's points
+Step
+Tester action
+Expected result
+1
+Open the loyalty view
+Progress to the next reward is shown
+2
+Redeem the reward at checkout and pay
+The total falls by the defined reward value; the points balance falls by the defined cost
+TC-028 — Rebooking a past service prefills the same vehicle and options
+	•	Source references — FR-C14; diagram: Rebook Past Service
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer with a Completed booking: Civic, Exterior + Engine bay, shop
+	•	Test data — The Completed booking
+	•	Postconditions and cleanup — Leave the wizard without paying
+Step
+Tester action
+Expected result
+1
+Choose rebook on the Completed booking
+The wizard opens with Civic, Exterior, Engine bay and shop already selected
+2
+Go on to time selection
+Only a date and time are left to choose before the summary
+Test cases: reschedule and cancel
+Common setup for this group: cutoff 24 hours, cancellation fee $25, deposit $50 paid by provider test card, staff01 assigned, clock control available.
+TC-029 — Rescheduling outside the cutoff moves the booking and frees the old slot
+	•	Source references — FR-C7; UC-08 main flow steps 1–4 and postcondition; diagram: Customer–Reschedule Appointment
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer cust01 signed in; booking at D 10:00; clock at D-3 09:00
+	•	Test data — Starting status: run once with Booked and once with Confirmed. New time D+1 14:00
+	•	Postconditions and cleanup — Booking at D+1 14:00 in its starting status; cancel afterwards
+Step
+Tester action
+Expected result
+1
+Open the booking from Upcoming appointments and choose Reschedule
+Open times are offered; no fee is shown
+2
+Pick D+1 14:00 and confirm
+The booking shows D+1 14:00 and keeps its starting status
+3
+As another customer, open D in the wizard
+10:00 is offered again
+4
+Check the mailboxes of cust01 and staff01
+Each has a notice of the change
+5
+Check the provider test dashboard
+No new charge or refund
+TC-030 — Cancelling outside the cutoff refunds the deposit to the original card
+	•	Source references — FR-C7, FR-A9; UC-08 main flow, alternate flow 3b; diagram: extend Refund Deposit (condition met), Refund Deposit–Payment Provider
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer signed in; booking at D 10:00, status Booked; clock at D-2 10:00 (48 hours before)
+	•	Test data — Original test card ending 4242
+	•	Postconditions and cleanup — Booking Cancelled; $50 refunded
+Step
+Tester action
+Expected result
+1
+Open the booking and choose Cancel
+No fee is shown
+2
+Confirm
+The booking shows Cancelled
+3
+Check the provider test dashboard
+A $50 refund to the card ending 4242
+4
+As Admin, open the booking's payments
+A $50 refund is recorded
+5
+Open D in the wizard as another customer
+10:00 is offered again
+TC-031 — Cancelling inside the cutoff shows the fee, keeps it, and makes no full refund
+	•	Source references — FR-C7; UC-08 alternate flow 3a; diagram: extend Refund Deposit (condition not met)
+	•	Test type and priority — Alternate / High
+	•	Specification status — Ready (handling of the deposit left over after the fee is not checked: Q19)
+	•	Actor and preconditions — Customer signed in; booking at D 10:00, status Confirmed; clock at D-1 22:00 (12 hours before)
+	•	Test data — Fee $25
+	•	Postconditions and cleanup — Booking Cancelled with a $25 fee recorded
+Step
+Tester action
+Expected result
+1
+Choose Cancel
+The $25 fee is shown and confirmation is asked for
+2
+Decline the confirmation
+The booking is unchanged: still Confirmed at D 10:00
+3
+Choose Cancel again and confirm
+The booking shows Cancelled
+4
+As Admin, open the booking's payments
+A $25 cancellation fee is recorded against the deposit; there is no $50 refund
+TC-032 — Rescheduling inside the cutoff applies the defined rule
+	•	Source references — FR-C7; UC-08 alternate flow 3a
+	•	Test type and priority — Alternate / Medium
+	•	Specification status — Blocked: Q4, whether a reschedule inside the cutoff carries the fee
+	•	Actor and preconditions — Customer; booking 12 hours ahead
+	•	Test data — New time D+1 14:00
+	•	Postconditions and cleanup — Cancel the booking
+Step
+Tester action
+Expected result
+1
+Choose Reschedule and pick D+1 14:00
+To be defined by Q4
+TC-033 — Cancelling exactly at the cutoff applies the correct side of the rule
+	•	Source references — FR-C7; UC-08 alternate flows 3a, 3b
+	•	Test type and priority — Boundary / Medium
+	•	Specification status — Blocked: Q3, whether exactly 24 hours is inside or outside
+	•	Actor and preconditions — Customer; booking at D 10:00; clock at D-1 10:00
+	•	Test data — N/A
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Cancel at exactly D-1 10:00
+To be defined by Q3. The 25-hour and 12-hour neighbors are covered by TC-030 (48 hours) and TC-031 (12 hours); add 25-hour and 23-hour rows once Q3 is decided
+TC-034 — Bookings past Confirmed cannot be rescheduled or cancelled by the customer
+	•	Source references — FR-C7; UC-08 precondition; booking status lifecycle
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer signed in, with one booking in each status below
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+Booking status
+Expected
+In progress
+Neither reschedule nor cancel is available; the booking is unchanged
+Ready for pickup
+Neither reschedule nor cancel is available; the booking is unchanged
+Completed
+Neither reschedule nor cancel is available; the booking is unchanged
+Cancelled
+Neither reschedule nor cancel is available; the booking is unchanged
+
+Step
+Tester action
+Expected result
+1
+Open each booking
+The result in the table for that row
+2
+Replay a reschedule or cancel request for each booking, using a request captured from a Booked booking
+The server refuses it; the booking's status and time are unchanged
+Test cases: customer dashboard
+TC-035 — Profile changes are saved and shown again after sign-in
+	•	Source references — FR-C2; diagram: Manage Profile
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer cust03@example.test signed in
+	•	Test data — Name "Casey Test", phone +1 555 0103, default address "300 Demo Rd", email notifications on, SMS off
+	•	Postconditions and cleanup — Profile holds the test data; reset afterwards
+Step
+Tester action
+Expected result
+1
+Edit the profile with the test data and save
+The system confirms the save
+2
+Sign out, sign in, open the profile
+Every value matches the test data
+3
+Start a mobile booking
+The address field is prefilled with "300 Demo Rd"
+TC-036 — A customer adds, edits and removes a vehicle in the garage
+	•	Source references — FR-C3; UC-06; diagram: Manage Vehicles
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready (removing a vehicle that has service history is not tested: Q16)
+	•	Actor and preconditions — Customer signed in with an empty garage
+	•	Test data — 2019 Ford F-150, black, truck, plate TEST123, photo truck.jpg; edited color: white
+	•	Postconditions and cleanup — Garage empty again
+Step
+Tester action
+Expected result
+1
+Add the vehicle with the test data
+It appears in the garage with every field and the photo
+2
+Start a booking
+The F-150 is offered, and truck prices apply
+3
+Change the color to white and save
+The garage shows white
+4
+Remove the vehicle
+It no longer appears in the garage or the booking wizard
+TC-037 — Upcoming appointments show each booking's current status
+	•	Source references — FR-C6; booking status lifecycle
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer with six bookings, one in each status
+	•	Test data — Statuses Booked, Confirmed, In progress, Ready for pickup, Completed, Cancelled
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the customer dashboard
+It opens on the next appointment, with a one-tap rebook option
+2
+Open Upcoming appointments
+Each booking shows its status by the name used in FR-C6
+3
+As Admin, change the Booked one to Confirmed; reload
+It now shows Confirmed
+TC-038 — Status updates and photos from staff appear on the customer's booking
+	•	Source references — FR-C8; UC-09; diagram: Track Job Progress
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Booking for cust01, Confirmed, assigned to staff01
+	•	Test data — Photo before-02.jpg
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+As staff01, upload before-02.jpg and mark the job In progress
+Saved on the job board
+2
+As cust01, open the booking
+It shows In progress and before-02.jpg
+TC-039 — Service history lists past work per vehicle
+	•	Source references — FR-C9; diagram: View Service History
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer with two vehicles; Civic has two Completed bookings with invoices and photos; F-150 has none
+	•	Test data — Seeded bookings
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the Civic's history
+Both bookings are listed with date, services, an invoice and before/after photos
+2
+Open the F-150's history
+No entries
+TC-040 — A customer pays the balance online and gets a PDF invoice and receipt
+	•	Source references — FR-C10, FR-A9, NFR-6; UC-10; diagram: Pay Balance, include Make Card Payment, Download Invoice
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer; booking Ready for pickup, total $80, deposit $50 paid, $30 outstanding; test card saved with the provider
+	•	Test data — Saved card ending 4242
+	•	Postconditions and cleanup — Balance paid; refund in the provider dashboard afterwards
+Step
+Tester action
+Expected result
+1
+Open the booking
+Balance due $30
+2
+Pay with the saved card
+Payment confirmed; balance due $0
+3
+Check the provider test dashboard
+One $30 charge to the card ending 4242
+4
+As Admin, open the invoice
+Marked paid
+5
+As the customer, download the invoice and the receipt
+Both open as PDFs showing $80 total, $50 deposit and $30 paid
+TC-041 — Card numbers are never stored in the system's database
+	•	Source references — NFR-6, FR-C10
+	•	Test type and priority — Security / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Tester with database read access; TC-040 run on a fresh setup with the 4242 test card
+	•	Test data — Test card number 4242 4242 4242 4242
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Search every table for the full card number and for the CVC used
+No match
+2
+Read the stored payment and saved-card records
+Only provider references or tokens, plus at most brand and last four digits
+TC-042 — A customer reviews a completed booking with ratings from 1 to 5
+	•	Source references — FR-C11; UC-11; Review entity (rating 1 to 5); diagram: Leave Review
+	•	Test type and priority — Boundary / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer with one Completed booking per data row
+	•	Test data — See the table below; text "Test review"
+	•	Postconditions and cleanup — Delete saved reviews
+Rating submitted
+Expected
+0
+Refused; no review stored
+1
+Saved with rating 1
+5
+Saved with rating 5
+6
+Refused; no review stored
+
+Step
+Tester action
+Expected result
+1
+Submit a review with each rating (use a captured request for 0 and 6 if the form will not allow them)
+The result in the table for that row
+2
+Check the homepage before any admin approval
+None of the saved reviews is shown
+TC-043 — Reviews are refused for unfinished bookings and for a second review
+	•	Source references — FR-C11; UC-11
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer with one Confirmed booking, and one Completed booking already reviewed
+	•	Test data — Rating 4, text "Again"
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Try to review the Confirmed booking
+No review option, or the attempt is refused; nothing is stored
+2
+Try a second review of the reviewed booking
+Refused; that booking still has exactly one review
+TC-044 — A customer renews, pauses and cancels a membership
+	•	Source references — FR-C13; diagram: Manage Membership
+	•	Test type and priority — Positive / Low
+	•	Specification status — Ready (billing amounts are not checked; plan prices are not defined)
+	•	Actor and preconditions — Customer with an active membership plan
+	•	Test data — Plan "Monthly wash"
+	•	Postconditions and cleanup — Membership cancelled
+Step
+Tester action
+Expected result
+1
+Pause the membership
+It shows as paused
+2
+Renew it
+It shows as active again
+3
+Cancel it
+It shows as cancelled
+TC-045 — The notification centre lists confirmations, reminders and promotions
+	•	Source references — FR-C15; diagram: View Notifications
+	•	Test type and priority — Positive / Low
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer who received one confirmation, one reminder and one promotion
+	•	Test data — Seeded notifications
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the notification centre
+All three are listed
+TC-046 — A customer downloads their data and deletes their account
+	•	Source references — FR-C16, NFR-11; diagram: Download Personal Data, Delete Account
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready (what happens to past bookings is not checked: Q16)
+	•	Actor and preconditions — Customer cust04@example.test with a profile, a vehicle and one Completed booking
+	•	Test data — N/A
+	•	Postconditions and cleanup — Account deleted
+Step
+Tester action
+Expected result
+1
+Download personal data
+A file downloads containing the profile, vehicle and booking
+2
+Delete the account and confirm
+The session ends
+3
+Sign in as cust04@example.test
+Refused
+4
+Admin searches customer records for cust04
+The profile is no longer found as an active customer
+Test cases: staff job board
+TC-047 — Staff completes an assigned job from start to finish
+	•	Source references — FR-A7, FR-C8, FR-A9; UC-17 main flow steps 1–6 and postcondition; diagram: Staff–Complete Assigned Job
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready (step 5 is done by Admin to avoid Q1)
+	•	Actor and preconditions — staff01 signed in; booking for cust01 today 10:00, Exterior, Confirmed, assigned to staff01, total $80, deposit $50 paid; clock control available
+	•	Test data — before-03.jpg, after-03.jpg, note "Scratch on rear bumper on arrival"; $30 balance by cash
+	•	Postconditions and cleanup — Booking Completed with $80 paid
+Step
+Tester action
+Expected result
+1
+Open today's jobs
+The 10:00 booking is listed with the Exterior checklist
+2
+Upload before-03.jpg and mark In progress
+Status In progress; cust01 receives a notice
+3
+Tick every checklist item and add the note
+Saved on the job
+4
+Upload after-03.jpg and mark Ready for pickup
+Status Ready for pickup; cust01 receives a notice
+5
+As Admin, record $30 cash and mark Completed
+Status Completed; balance $0
+6
+Check cust01's mailbox
+An invoice arrives
+7
+Move the clock forward 24 hours and check again
+One review request has arrived (the exact delay is not defined)
+8
+As cust01, open the Civic's service history
+The booking appears with before-03.jpg and after-03.jpg
+TC-048 — Extra work found during a job is sent to the customer and approved
+	•	Source references — UC-17 alternate flow 3a
+	•	Test type and priority — Alternate / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — staff01; job In progress, total $80
+	•	Test data — Add-on Pet hair removal $40
+	•	Postconditions and cleanup — Total $120
+Step
+Tester action
+Expected result
+1
+Add Pet hair removal to the job
+The customer is sent the new total of $120 to approve; the job total is not yet changed
+2
+As the customer, approve
+The job total is $120 and the balance due is $70
+TC-049 — The customer declines extra work
+	•	Source references — UC-17 alternate flow 3a
+	•	Test type and priority — Alternate / Medium
+	•	Specification status — Blocked: Q6, decline behavior is undefined
+	•	Actor and preconditions — As TC-048
+	•	Test data — As TC-048
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Add the add-on; as the customer, decline
+To be defined by Q6
+TC-050 — Job status can only move forward along the lifecycle
+	•	Source references — FR-A7; UC-17 precondition; booking status lifecycle
+	•	Test type and priority — Negative / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — staff01, with one assigned booking per starting status below
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+Starting status
+Attempted change
+Expected
+Confirmed
+In progress
+Allowed
+In progress
+Ready for pickup
+Allowed
+Booked
+In progress
+Refused; stays Booked
+Completed
+In progress
+Refused; stays Completed
+Cancelled
+In progress
+Refused; stays Cancelled
+
+Step
+Tester action
+Expected result
+1
+Attempt each change from the job board, or by a captured request if no control is shown
+The result in the table for that row
+TC-051 — Staff see only their own assigned jobs
+	•	Source references — FR-A7; access rule ("never sees … other staff members' data"); NFR-7
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — staff01 and staff02; job J1 assigned to staff01, J2 to staff02
+	•	Test data — J1, J2
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+As staff01, open the job board
+J1 is listed; J2 is not
+2
+As staff01, request J2 directly using its address captured from staff02's session
+Access is refused; J2's details are not shown
+Test cases: admin dashboard
+Common setup for this group: admin01 signed in; setup as in the booking group; staff01 and staff02 active.
+TC-052 — The overview page shows figures that match the seeded data
+	•	Source references — FR-A1; diagram: View Business Overview
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; seeded: today 3 bookings (1 In progress), 2 more this week; $260 paid today; 2 new customers this week; approved ratings 5 and 4
+	•	Test data — Seeded records
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the overview
+Bookings today 3, this week 5; revenue $260; new customers 2; average rating 4.5; jobs in progress 1
+TC-053 — The calendar shows bookings by day, week and month and filters them
+	•	Source references — FR-A2; UC-14 steps 1–2
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; booking B1 (staff01, Exterior) and B2 (staff02, Full detail) on day D
+	•	Test data — B1, B2
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+View day D, then its week, then its month
+B1 and B2 appear in all three views
+2
+Filter by staff01
+Only B1
+3
+Filter by Full detail
+Only B2
+TC-054 — Admin confirms a booking and assigns it to a staff member
+	•	Source references — FR-A3, FR-A6, FR-A7; UC-14 step 3, UC-16; diagram: Manage Bookings, Assign Job
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; booking B3 in Booked, unassigned
+	•	Test data — Assign to staff01
+	•	Postconditions and cleanup — B3 Confirmed and assigned
+Step
+Tester action
+Expected result
+1
+Open B3, confirm it and assign staff01
+B3 shows Confirmed, staff01
+2
+As the customer, open B3
+It shows Confirmed
+3
+As staff01, open the job board
+B3 is listed
+TC-055 — Dragging a booking to a free time moves it everywhere it appears
+	•	Source references — FR-A2, FR-A3; UC-14 step 4 and postcondition
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; B1 at D 10:00, staff01; D 14:00 free
+	•	Test data — New time D 14:00
+	•	Postconditions and cleanup — Move B1 back
+Step
+Tester action
+Expected result
+1
+Drag B1 to D 14:00
+The system asks whether to notify the customer
+2
+Choose to notify
+B1 shows D 14:00; the customer receives a notice
+3
+Check the customer dashboard and staff01's job board
+Both show D 14:00
+TC-056 — A move onto a clash or a staff day off is blocked with a reason
+	•	Source references — UC-14 alternate flow 4a
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; B1 (staff01) at D 10:00; B4 (staff01) at D 13:00; staff01 off on day E
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+Target
+Expected
+D 13:00 (clashes with B4)
+Move blocked; a reason is shown; B1 stays at D 10:00
+Day E 10:00 (staff01 off)
+Move blocked; a reason is shown; B1 stays at D 10:00
+
+Step
+Tester action
+Expected result
+1
+Drag B1 to each target
+The result in the table for that row
+TC-057 — Admin enters a phone or walk-in booking in an empty slot
+	•	Source references — FR-A3; UC-14 step 5
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; D 15:00 free
+	•	Test data — Customer "Walk In Test", phone +1 555 0104, sedan, Exterior
+	•	Postconditions and cleanup — Delete the booking
+Step
+Tester action
+Expected result
+1
+Create the booking at D 15:00 from the calendar
+It appears at D 15:00
+2
+Open D in the customer wizard
+15:00 is not offered
+TC-058 — Staff enter a phone or walk-in booking
+	•	Source references — FR-A3; UC-14; diagram: no Staff–Manage Bookings link
+	•	Test type and priority — Positive or Negative / Medium
+	•	Specification status — Blocked: Q2, whether staff may create bookings
+	•	Actor and preconditions — staff01
+	•	Test data — As TC-057
+	•	Postconditions and cleanup — Delete any booking created
+Step
+Tester action
+Expected result
+1
+As staff01, try to create the booking
+Allowed or refused, per Q2
+TC-059 — Admin edits and cancels a booking
+	•	Source references — FR-A3
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready (refund handling of admin cancellations is not defined and not checked)
+	•	Actor and preconditions — Admin; B5 Confirmed at D 11:00
+	•	Test data — Note "Customer asked for extra tire shine"
+	•	Postconditions and cleanup — B5 Cancelled
+Step
+Tester action
+Expected result
+1
+Add the note and save
+The note shows on B5 and on staff01's job board
+2
+Cancel B5
+B5 shows Cancelled; the customer dashboard shows Cancelled; D 11:00 is offered again
+TC-060 — A new service with per-size prices appears on the homepage and in the wizard
+	•	Source references — FR-A5, NFR-14; UC-13 main flow; diagram: Manage Services and Pricing
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin
+	•	Test data — "Interior Deep Clean", 120 min; sedan $150, SUV $170, truck $180, van $190; includes "vacuum, steam"; add-on Odor removal; photo int.jpg; Active
+	•	Postconditions and cleanup — Delete or hide the service
+Step
+Tester action
+Expected result
+1
+Add the service with the test data and save
+It is listed as Active
+2
+Open the homepage services section
+It shows with $150 for sedan, 120 min, the inclusions and Odor removal
+3
+Pick it in the wizard for an SUV
+The price is $170 and offered times fit 120 minutes
+TC-061 — A hidden service disappears from the homepage and the wizard
+	•	Source references — FR-A5; UC-13 step 3
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; "Interior Deep Clean" Active
+	•	Test data — N/A
+	•	Postconditions and cleanup — Set it Active again if needed
+Step
+Tester action
+Expected result
+1
+Set the service to Hidden
+It shows as Hidden in the admin list
+2
+Check the homepage and the wizard
+It is in neither
+TC-062 — A price change does not alter existing future bookings
+	•	Source references — FR-A5; UC-13 alternate flow 4a
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; future booking B6, Exterior sedan at $80
+	•	Test data — New sedan price $95
+	•	Postconditions and cleanup — Set the price back to $80
+Step
+Tester action
+Expected result
+1
+Change the Exterior sedan price to $95
+Saved
+2
+Open B6 as Admin and as the customer
+Total still $80
+3
+Start a new Exterior sedan booking
+Price $95
+TC-063 — Admin creates a staff account and sets working hours and a day off
+	•	Source references — FR-A6; UC-16; diagram: Manage Staff
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; staff03 does not exist; staff01 is the only other staff member
+	•	Test data — staff03@example.test, role Staff, hours Mon–Fri 9:00–17:00, day off F
+	•	Postconditions and cleanup — Remove staff03
+Step
+Tester action
+Expected result
+1
+Create the account with the test data
+staff03 is listed with role Staff
+2
+Sign in as staff03
+The job board opens
+3
+Assign a booking on day F to staff03
+Refused, or staff03 is not offered for day F
+TC-064 — A customer record shows contact details, vehicles, history, total spend and notes
+	•	Source references — FR-A8; diagram: Manage Customer Records
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; cust01 has two vehicles and two Completed bookings ($80 and $220 paid)
+	•	Test data — Note "Ceramic coated, no harsh chemicals"
+	•	Postconditions and cleanup — Remove the note
+Step
+Tester action
+Expected result
+1
+Open cust01's record
+Contact details, both vehicles, both bookings and total spend $300
+2
+Add the note and reload
+The note is shown
+TC-065 — Admin records deposits, balances and refunds, and invoice status follows
+	•	Source references — FR-A9; UC-18; diagram: Record Payment or Refund–Payment Provider
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; booking B7 total $80, $50 deposit paid by test card
+	•	Test data — See the table below, in order
+	•	Postconditions and cleanup — Reset B7's payments
+Action
+Expected invoice state
+None yet
+Outstanding, $30 due
+Record $30 cash balance
+Paid, $0 due
+Refund $30 to the card
+Outstanding, $30 due; provider test dashboard shows a $30 refund
+
+Step
+Tester action
+Expected result
+1
+Do each action in order and open the invoice
+The state in the table for that row
+TC-066 — Staff record a balance payment
+	•	Source references — UC-17 step 5, UC-18, FR-A9; diagram: Staff–Record Payment or Refund
+	•	Test type and priority — Positive or Negative / High
+	•	Specification status — Blocked: Q1
+	•	Actor and preconditions — staff01; assigned job Ready for pickup, $30 due
+	•	Test data — $30 cash
+	•	Postconditions and cleanup — Reset payments
+Step
+Tester action
+Expected result
+1
+As staff01, record $30 cash
+Allowed or refused, per Q1
+TC-067 — Reports match the seeded data and export to CSV
+	•	Source references — FR-A10; UC-19 main flow; diagram: View and Export Reports
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; seeded in range R (one week): 4 Completed bookings (Exterior $80 × 2 by staff01, Full detail $220 × 2 by staff02), 1 Cancelled; of 4 customers, 2 had an earlier booking
+	•	Test data — Date range R
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open Reports for range R
+Revenue $600; Exterior $160, Full detail $440; staff01 2 bookings, staff02 2; cancellation rate 1 of 5 (20%); repeat-customer rate 2 of 4 (50%)
+2
+Change the range to a week with no bookings
+All figures are zero
+3
+Export each report as CSV and open it
+Each file opens and shows the same figures as step 1
+4
+Check booking and payment records
+Unchanged (reports are read-only)
+TC-068 — Content edits appear on the homepage without code changes
+	•	Source references — FR-A12, NFR-14; UC-20; diagram: Manage Site Content
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin
+	•	Test data — See the table below
+	•	Postconditions and cleanup — Restore the original content
+Content edited
+New value
+Expected on homepage
+Hero text
+"Test headline 01"
+Hero shows "Test headline 01"
+Hero image
+hero-test.jpg
+Hero shows hero-test.jpg
+Gallery
+Add pair before-04/after-04
+New pair in the gallery
+FAQ
+Add "Test question?"
+Shown in the FAQ
+Policies
+Cancellation policy text "Test policy"
+Shown on the policy page
+Hours
+Saturday 9:00–14:00
+Shown in location and footer
+
+Step
+Tester action
+Expected result
+1
+Make each edit in the admin dashboard and reload the homepage
+The result in the table for that row
+TC-069 — Admin creates a discount code with its limits
+	•	Source references — FR-A13; diagram: Manage Promotions
+	•	Test type and priority — Positive / Low
+	•	Specification status — Ready for creation only; redemption is not specified (Q14)
+	•	Actor and preconditions — Admin
+	•	Test data — Code TEST10, 10%, expiry today + 7 days, usage limit 5; code TEST5OFF, $5, no other changes
+	•	Postconditions and cleanup — Delete both codes
+Step
+Tester action
+Expected result
+1
+Create both codes and reopen them
+Each shows its type, amount, expiry and usage limit as entered, with times used 0
+TC-070 — An edited message template is used for the next message
+	•	Source references — FR-A14
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Admin; email notifications on
+	•	Test data — Add the line "TEMPLATE-TEST-01" to each of the four templates
+	•	Postconditions and cleanup — Restore the templates
+Template
+Triggered by
+Expected
+Confirmation
+Completing a booking
+Email contains TEMPLATE-TEST-01
+Reminder
+Clock moved to 24 h before
+Email contains TEMPLATE-TEST-01
+Ready for pickup
+Staff marks Ready for pickup
+Notice contains TEMPLATE-TEST-01
+Review request
+Job marked Completed, clock +24 h
+Email contains TEMPLATE-TEST-01
+
+Step
+Tester action
+Expected result
+1
+Edit the templates, then trigger each message
+The result in the table for that row
+TC-071 — The audit log records who changed a booking, price or payment, and when
+	•	Source references — FR-A15
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — admin01; booking B1; Exterior sedan $80
+	•	Test data — Move B1 by one hour; change the price to $85; record a $10 cash payment
+	•	Postconditions and cleanup — Reverse the changes
+Step
+Tester action
+Expected result
+1
+Make the three changes, noting the time of each
+Each is saved
+2
+Open the audit log
+Three entries, each naming admin01, what changed and a time matching the noted time
+TC-072 — Business settings for deposit and cutoff apply to new bookings
+	•	Source references — FR-A16, FR-C5, FR-C7
+	•	Test type and priority — Positive / High
+	•	Specification status — Ready (tax display is not checked; how tax is shown is undefined)
+	•	Actor and preconditions — Admin; customer account
+	•	Test data — Business name "Test Detail Co", logo logo-test.png, deposit $40, cutoff 48 hours, fee $20
+	•	Postconditions and cleanup — Restore the settings
+Step
+Tester action
+Expected result
+1
+Save the settings
+Saved
+2
+Load the homepage
+Name and logo updated
+3
+As the customer, open the booking summary
+Deposit due now $40
+4
+Complete the booking, set the clock 36 hours before it, choose Cancel
+The $20 fee is shown (36 hours is inside the 48-hour cutoff)
+Test cases: role permissions
+These cases deny access only where a source says so: the access rule under "Actors and roles" and NFR-7. Areas with no explicit restriction are left to the open questions.
+TC-073 — Staff are refused revenue reports, pricing and business settings, in the interface and on the server
+	•	Source references — Access rule ("a staff account never sees revenue reports, pricing settings or other staff members' data unless the admin grants it"); NFR-7; FR-A5, FR-A10, FR-A16; diagram: Admin-only associations
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — staff01 with no extra permissions granted; addresses and requests for each area captured from an admin01 session
+	•	Test data — See the table below
+	•	Postconditions and cleanup — Nothing changed
+Area
+Expected for staff01
+Revenue reports (FR-A10)
+Not in the navigation; direct address refused; captured export request refused
+Service prices (FR-A5)
+Not in the navigation; a captured price-change request is refused and the price is unchanged
+Business settings (FR-A16)
+Not in the navigation; a captured save request is refused and the settings are unchanged
+Another staff member's job (FR-A7)
+Covered by TC-051
+
+Step
+Tester action
+Expected result
+1
+Sign in as staff01 and look for each area
+The result in the table for that row
+2
+Replay each captured request with staff01's session
+The server refuses it; as Admin, confirm the data is unchanged
+3
+Sign in as admin01 and open each area
+Each opens and works
+TC-074 — Customers are refused the admin dashboard and other customers' bookings
+	•	Source references — NFR-7; access is role-based ("Actors and roles")
+	•	Test type and priority — Negative / High
+	•	Specification status — Ready
+	•	Actor and preconditions — cust01 and cust02; booking B8 belongs to cust02; admin addresses captured from an admin session
+	•	Test data — Admin overview, calendar, booking B8
+	•	Postconditions and cleanup — Nothing changed
+Step
+Tester action
+Expected result
+1
+As cust01, open the admin overview and calendar addresses
+Access is refused; no admin data is shown
+2
+As cust01, open B8 by its address and replay a captured cancel request for B8
+Access is refused; B8 is unchanged for cust02
+3
+As a visitor, not signed in, open the same addresses
+Sign-in is required; no data is shown
+TC-075 — A permission granted by the admin lets a staff member into that area
+	•	Source references — Access rule ("unless the admin grants it"); FR-A6
+	•	Test type and priority — Positive / Medium
+	•	Specification status — Blocked: Q9, which permissions can be granted and how
+	•	Actor and preconditions — admin01, staff01
+	•	Test data — Grant: reports access
+	•	Postconditions and cleanup — Remove the grant
+Step
+Tester action
+Expected result
+1
+Grant staff01 reports access
+To be defined by Q9
+2
+As staff01, open reports; then remove the grant and retry
+Allowed with the grant; refused after it is removed
+Test cases: non-functional, theme and motion
+TC-076 — The homepage loads and animates within the performance targets
+	•	Source references — NFR-1
+	•	Test type and priority — Performance / High
+	•	Specification status — Blocked: Q11, the device, network profile and frame-rate method are undefined
+	•	Actor and preconditions — Visitor; production-like build with seeded content
+	•	Test data — Device and network to be fixed by Q11
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Load the homepage cold 5 times on the agreed device and network; record Largest Contentful Paint
+Every run is under 2.5 s
+2
+Record a performance trace while scrolling the full page
+Frame rate holds 60 fps by the agreed method
+TC-077 — Images are modern formats, sized per screen and lazy-loaded; the hero video is small with a poster
+	•	Source references — NFR-2
+	•	Test type and priority — Performance / Medium
+	•	Specification status — Ready (3 MB used for "about 3 MB": Q17)
+	•	Actor and preconditions — Visitor; browser developer tools open on the Network panel; cache disabled
+	•	Test data — Viewports 360 × 800 and 1440 × 900
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Load the homepage at 1440 × 900 without scrolling
+Content images are WebP or AVIF; images below the first screen are not requested yet
+2
+Scroll to the bottom
+The remaining images are requested as they come near the screen
+3
+Reload at 360 × 800
+The hero image file is smaller than at 1440 × 900
+4
+Check the hero video request
+Size 3 MB or less; a still poster image shows before the video plays
+TC-078 — Every page works from 360 px phones to wide desktops, and booking completes on a phone
+	•	Source references — NFR-3
+	•	Test type and priority — Compatibility / High
+	•	Specification status — Ready (1920 px used for "wide desktops": Q17)
+	•	Actor and preconditions — Visitor and customer accounts
+	•	Test data — Widths 360, 768, 1440 and 1920 px
+	•	Postconditions and cleanup — Cancel bookings made
+Step
+Tester action
+Expected result
+1
+At each width, open the homepage, customer dashboard and admin dashboard
+No horizontal scrolling; no text or controls overlap or are cut off
+2
+At 360 px, complete a booking as in TC-015
+The booking is created; every step was usable without zooming
+TC-079 — The booking flow works in each supported browser
+	•	Source references — NFR-4
+	•	Test type and priority — Compatibility / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer account; the current stable release of each browser
+	•	Test data — Chrome (desktop), Safari (macOS), Safari (iOS), Edge, Firefox
+	•	Postconditions and cleanup — Cancel bookings made
+Step
+Tester action
+Expected result
+1
+In each browser, view the homepage, then do TC-015 steps 1–6
+The booking is created as Booked in every browser; the homepage sections and slider work
+TC-080 — Booking, sign-in and the gallery are usable by keyboard and screen reader basics
+	•	Source references — NFR-10
+	•	Test type and priority — Accessibility / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer account; no mouse used
+	•	Test data — As TC-015
+	•	Postconditions and cleanup — Cancel the booking
+Step
+Tester action
+Expected result
+1
+Sign in and complete a booking using only the keyboard
+Every control is reachable and usable; the booking is created
+2
+Watch focus while tabbing
+A visible focus indicator is on every focused control
+3
+Inspect every gallery image
+Each has alt text
+4
+Inspect every form field on sign-in, registration, profile and booking
+Each has a label tied to it
+TC-081 — Theme text colours meet WCAG AA contrast
+	•	Source references — Visual theme (colour use); NFR-10
+	•	Test type and priority — Accessibility / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; a contrast checker
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+Pair (body text)
+Expected ratio
+Red text on near-black background
+4.5:1 or higher
+White text on red (buttons)
+4.5:1 or higher
+Light grey #B5B5B5 on near-black
+4.5:1 or higher
+Black text on white (dashboards)
+4.5:1 or higher
+
+Step
+Tester action
+Expected result
+1
+Measure each pair as rendered
+The ratio in the table for that row
+2
+Check where red is used as a fill
+Only on buttons, lines, badges and highlights, never behind long text
+Design note: with the suggested colours, red #D7141A on #0B0B0C works out to about 3.7:1, below 4.5:1. White on #D7141A works out to about 5.2:1. Expect the first row to need a lighter red, or red kept to large text.
+TC-082 — Homepage scroll animations behave as specified
+	•	Source references — UI-M1 to UI-M9; NFR-1 (transform and opacity only)
+	•	Test type and priority — Visual / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor at 1440 × 900; system reduce-motion off; developer tools performance panel for timings
+	•	Test data — See the table below
+	•	Postconditions and cleanup — N/A
+ID
+What to do
+Expected
+UI-M1
+Load the page
+Hero image slowly scales or pans; headline, then button, fade up in sequence
+UI-M2
+Scroll each section into view
+It fades and rises 24–40 px over 400–700 ms with ease-out
+UI-M3
+Scroll to services
+Cards appear one after another about 80 ms apart
+UI-M4
+Scroll past a large photo
+The background moves slower than the content in front
+UI-M5
+Scroll through "How it works"
+A red line or bar draws in step with the scroll
+UI-M6
+Scroll to the stats, scroll away, return
+The numbers count up once, the first time only
+UI-M7
+Scroll to the before/after slider
+It sweeps once by itself, then follows drag
+UI-M8
+Scroll down a little
+The header shrinks and turns solid black
+UI-M9
+Hover a button and a card
+A short lift or red underline over 150–200 ms
+NFR-1
+Inspect the animated properties in the trace
+Only transform and opacity change during animations
+
+Step
+Tester action
+Expected result
+1
+Do each row's action, recording a trace for timed rows
+The result in the table for that row
+TC-083 — Reduce-motion turns off or reduces every animation
+	•	Source references — UI-M10, NFR-10
+	•	Test type and priority — Accessibility / Medium
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; the operating system's reduce-motion setting on
+	•	Test data — The UI-M1 to UI-M9 rows of TC-082
+	•	Postconditions and cleanup — Turn reduce-motion off
+Step
+Tester action
+Expected result
+1
+Repeat each TC-082 row
+Movement (scale, pan, rise, parallax, sweep, count-up) is absent or reduced; all content is still shown and usable
+TC-084 — Dashboard motion stays light
+	•	Source references — Visual theme (dashboard motion)
+	•	Test type and priority — Visual / Low
+	•	Specification status — Ready
+	•	Actor and preconditions — Customer and Admin accounts; network throttled to make loading visible
+	•	Test data — N/A
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Move between dashboard pages while recording a trace
+Each page transition finishes in under 200 ms
+2
+Open a data page under throttling
+Skeleton placeholders show until data arrives
+3
+Change a booking's status
+The changed row is briefly highlighted
+4
+Scroll each dashboard page
+No parallax or scroll-reveal effects
+TC-085 — Daily backups are kept for 30 days and can be restored
+	•	Source references — NFR-9
+	•	Test type and priority — Reliability / High
+	•	Specification status — Ready
+	•	Actor and preconditions — Operator access to the backup store; system running 31 days or more
+	•	Test data — Booking B9 created on day X
+	•	Postconditions and cleanup — Delete the restore copy
+Step
+Tester action
+Expected result
+1
+List backups
+One per day for each of the last 30 days, none missing
+2
+Restore the backup from the day after X into a separate copy
+The restore completes and B9 is present
+TC-086 — The privacy policy is reachable and cookie consent is shown where required
+	•	Source references — NFR-11
+	•	Test type and priority — Compliance / Low
+	•	Specification status — Ready for the policy; where consent is "required" is not defined
+	•	Actor and preconditions — New visitor with cookies cleared
+	•	Test data — N/A
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Open the privacy policy from the footer
+The page loads
+2
+Load the homepage and check stored cookies before any choice
+If a consent prompt is shown, no non-essential cookies are set before a choice is made
+TC-087 — Pages are server-rendered and carry search metadata
+	•	Source references — NFR-12
+	•	Test type and priority — Positive / Low
+	•	Specification status — Ready
+	•	Actor and preconditions — Visitor; a tool to fetch raw HTML without running scripts
+	•	Test data — Homepage and each policy page
+	•	Postconditions and cleanup — N/A
+Step
+Tester action
+Expected result
+1
+Fetch each page's raw HTML
+Main text, such as service names on the homepage, is present without scripts
+2
+Read the head of each page
+Each has a title and a meta description
+3
+Read the homepage
+It has local-business structured data
+4
+Fetch the sitemap
+It lists the public pages
+TC-088 — A new customer books within 3 minutes and 6 steps
+	•	Source references — NFR-13
+	•	Test type and priority — Usability / Medium
+	•	Specification status — Blocked: Q12, what counts as a step and who the participants are
+	•	Actor and preconditions — Participants who have not used the site
+	•	Test data — Task: book Exterior for a sedan next week
+	•	Postconditions and cleanup — Cancel bookings made
+Step
+Tester action
+Expected result
+1
+Time each participant from the homepage to confirmation and count steps
+Under 3 minutes and 6 steps or fewer, per the Q12 definition
+Requirements traceability matrix
+Of 73 requirements, 52 are covered Direct, 18 Partial and 3 Not covered. Rows follow the order of the requirements doc. Requirements without an ID are listed by their section title. Blocked tests are marked (B) and don't count toward coverage.
+Requirement ID
+Related use cases
+Test case IDs
+Design coverage
+Gap
+Actors and roles: access rule
+UC-05, UC-17
+TC-051, TC-073, TC-075 (B)
+Partial
+Admin-granted access not specified (Q9)
+FR-H1
+UC-01
+TC-001
+Direct
+—
+FR-H2
+UC-01
+TC-002
+Direct
+—
+FR-H3
+UC-01, UC-07
+TC-003, TC-016
+Direct
+—
+FR-H4
+UC-02
+TC-004
+Direct
+—
+FR-H5
+UC-02, UC-20
+TC-005
+Direct
+—
+FR-H6
+—
+TC-006
+Direct
+—
+FR-H7
+UC-01
+TC-002
+Direct
+—
+FR-H8
+UC-07
+TC-006, TC-018 (B)
+Partial
+Service-area display and limits undefined (Q5)
+FR-H9
+UC-03
+TC-007, TC-008 (B)
+Partial
+Contact-form delivery undefined (Q13)
+FR-H10
+—
+TC-006
+Direct
+—
+FR-H11
+UC-01
+TC-001
+Direct
+—
+FR-H12
+—
+—
+Not covered
+Gift card and membership page behavior undefined (Q15)
+FR-H13
+UC-07, UC-04
+TC-024
+Direct
+—
+FR-H14
+—
+TC-006
+Direct
+—
+FR-C1
+UC-04, UC-05
+TC-009, TC-010, TC-011, TC-012
+Partial
+Optional Google sign-in and password rules not specified (Q16)
+FR-C2
+UC-07
+TC-035, TC-025, TC-026 (B)
+Partial
+Effect of notification preferences and SMS (Q7) not specified
+FR-C3
+UC-06
+TC-036
+Direct
+—
+FR-C4
+UC-07
+TC-015, TC-016, TC-017, TC-019
+Partial
+Wizard notes field not verified
+FR-C5
+UC-07
+TC-015, TC-016, TC-072
+Direct
+—
+FR-C6
+UC-09
+TC-037
+Direct
+—
+FR-C7
+UC-08
+TC-029, TC-030, TC-031, TC-034, TC-032 (B), TC-033 (B)
+Partial
+Reschedule fee (Q4) and exact cutoff (Q3)
+FR-C8
+UC-09
+TC-038
+Direct
+—
+FR-C9
+—
+TC-039
+Direct
+—
+FR-C10
+UC-10
+TC-040, TC-041
+Direct
+—
+FR-C11
+UC-11
+TC-042, TC-043
+Direct
+—
+FR-C12
+UC-12
+TC-027 (B)
+Not covered
+Reward rules undefined (Q8)
+FR-C13
+—
+TC-044
+Partial
+Membership billing not specified
+FR-C14
+—
+TC-028
+Direct
+—
+FR-C15
+—
+TC-045
+Direct
+—
+FR-C16
+—
+TC-046
+Direct
+—
+FR-A1
+—
+TC-052
+Direct
+—
+FR-A2
+UC-14
+TC-053, TC-055
+Direct
+—
+FR-A3
+UC-14
+TC-054, TC-055, TC-057, TC-059, TC-058 (B)
+Partial
+Staff-entered bookings (Q2)
+FR-A4
+UC-15, UC-07
+TC-019
+Partial
+Slots per hour above 1 and the day-30 horizon boundary (Q18) not tested
+FR-A5
+UC-13
+TC-060, TC-061, TC-062, TC-073
+Partial
+Creating and editing add-ons not tested
+FR-A6
+UC-16, UC-14
+TC-054, TC-063, TC-075 (B)
+Partial
+Setting permissions (Q9)
+FR-A7
+UC-17
+TC-047, TC-050, TC-051
+Direct
+—
+FR-A8
+—
+TC-064
+Direct
+—
+FR-A9
+UC-18, UC-17
+TC-065, TC-040, TC-030, TC-066 (B)
+Direct
+Staff recording (Q1) affects permissions, not FR-A9's stated conditions
+FR-A10
+UC-19
+TC-067, TC-073
+Partial
+Revenue by day and by month not separately checked
+FR-A11
+UC-20
+TC-005
+Direct
+—
+FR-A12
+UC-20
+TC-068
+Direct
+—
+FR-A13
+—
+TC-069
+Partial
+Expiry and usage-limit enforcement need a redemption flow (Q14)
+FR-A14
+—
+TC-070
+Direct
+—
+FR-A15
+—
+TC-071
+Direct
+—
+FR-A16
+—
+TC-072, TC-073
+Partial
+Tax rate and payment provider keys not checked
+Visual theme: colour use
+—
+TC-081
+Direct
+—
+UI-M1
+—
+TC-082
+Direct
+—
+UI-M2
+—
+TC-082
+Direct
+—
+UI-M3
+—
+TC-082
+Direct
+—
+UI-M4
+—
+TC-082
+Direct
+—
+UI-M5
+—
+TC-082
+Direct
+—
+UI-M6
+—
+TC-082
+Direct
+—
+UI-M7
+UC-02
+TC-082
+Direct
+—
+UI-M8
+—
+TC-082
+Direct
+—
+UI-M9
+—
+TC-082
+Direct
+—
+UI-M10
+—
+TC-083
+Direct
+—
+Visual theme: dashboard motion
+—
+TC-084
+Direct
+—
+NFR-1
+—
+TC-082, TC-076 (B)
+Partial
+LCP and frame rate need a test device and network (Q11)
+NFR-2
+—
+TC-077
+Direct
+—
+NFR-3
+UC-07
+TC-078
+Direct
+—
+NFR-4
+UC-07
+TC-079
+Direct
+—
+NFR-5
+UC-05
+TC-013, TC-014 (B)
+Partial
+Rate limits and session expiry (Q10)
+NFR-6
+UC-07, UC-10
+TC-015, TC-041
+Direct
+—
+NFR-7
+—
+TC-034, TC-051, TC-073, TC-074
+Direct
+—
+NFR-8
+UC-07
+TC-021, TC-022
+Direct
+—
+NFR-9
+—
+TC-085
+Direct
+—
+NFR-10
+—
+TC-080, TC-081, TC-083
+Direct
+—
+NFR-11
+—
+TC-046, TC-086
+Partial
+When cookie consent is "required" is undefined
+NFR-12
+—
+TC-087
+Direct
+—
+NFR-13
+UC-07
+TC-088 (B)
+Not covered
+Step definition and participants (Q12)
+NFR-14
+UC-13, UC-20
+TC-060, TC-068
+Direct
+—
+Use case flow coverage
+Every documented main and alternate flow has at least one Ready test, except the declined branch of UC-17 3a and the SMS part of UC-07 step 8. No exception flows are documented separately. Use cases listed without written flows are mapped by their goal.
+Documented flows
+Use case
+Flow
+Test case IDs
+Ready coverage
+UC-07 Book an appointment
+Main flow, steps 1–8 and postcondition
+TC-015, TC-016, TC-017, TC-019, TC-025
+Yes
+UC-07
+5a No slots in the chosen week
+TC-020
+Yes
+UC-07
+6a Hold expires before payment
+TC-021
+Yes
+UC-07
+7a Payment fails
+TC-023
+Yes
+UC-07
+7b Guest user
+TC-024
+Yes
+UC-07
+Step 8 SMS confirmation
+TC-026 (B)
+No: Q7
+UC-08 Reschedule or cancel
+Main flow, steps 1–4 and postcondition
+TC-029, TC-030, TC-034
+Yes
+UC-08
+3a Inside the cutoff
+TC-031; TC-032 (B), TC-033 (B)
+Yes for cancel; reschedule and exact boundary Blocked (Q3, Q4)
+UC-08
+3b Cancelled outside the cutoff
+TC-030
+Yes
+UC-13 Manage services and pricing
+Main flow, steps 1–4
+TC-060, TC-061
+Yes
+UC-13
+4a Price changed with future bookings
+TC-062
+Yes
+UC-14 Manage bookings on the calendar
+Main flow, steps 1–5 and postcondition
+TC-053, TC-054, TC-055, TC-057
+Yes
+UC-14
+4a Clash or staff time off
+TC-056
+Yes
+UC-17 Complete an assigned job
+Main flow, steps 1–6 and postcondition
+TC-047, TC-050
+Yes (step 5 by Admin; by staff Blocked, Q1, TC-066)
+UC-17
+3a Extra work needed, approved
+TC-048
+Yes
+UC-17
+3a Extra work declined
+TC-049 (B)
+No: decline is undocumented (Q6)
+UC-19 View and export reports
+Main flow, steps 1–3 and postcondition
+TC-067
+Yes
+Use cases without written flows
+Use case
+Test case IDs
+Ready coverage
+UC-01 Browse services and prices
+TC-001, TC-002, TC-003
+Yes
+UC-02 View gallery and reviews
+TC-004, TC-005
+Yes
+UC-03 Send a contact enquiry
+TC-007, TC-008 (B)
+Partial: form delivery Blocked (Q13)
+UC-04 Register an account
+TC-009, TC-010, TC-024
+Yes
+UC-05 Sign in and reset password
+TC-011, TC-012, TC-013
+Yes
+UC-06 Add a vehicle to the garage
+TC-036
+Yes
+UC-09 Track a job in progress
+TC-037, TC-038
+Yes
+UC-10 Pay a balance and download an invoice
+TC-040
+Yes
+UC-11 Leave a review
+TC-042, TC-043
+Yes
+UC-12 Redeem loyalty reward
+TC-027 (B)
+No: Q8
+UC-15 Set availability and business hours
+TC-019
+Yes
+UC-16 Manage staff and assign jobs
+TC-054, TC-063
+Yes
+UC-18 Record a payment or refund
+TC-065, TC-066 (B)
+Yes for Admin; Staff Blocked (Q1)
+UC-20 Moderate reviews and edit site content
+TC-005, TC-068
+Yes
+Diagram relationships
+Relationship
+Condition met
+Condition not met
+Book Appointment includes Make Card Payment
+TC-015, TC-023
+N/A (include always runs)
+Pay Balance includes Make Card Payment
+TC-040
+N/A
+Register Account extends Book Appointment
+TC-024
+TC-015 step 7
+Redeem Loyalty Reward extends Book Appointment
+TC-027 (B)
+TC-015 step 5
+Refund Deposit extends Cancel Appointment
+TC-030
+TC-031
+

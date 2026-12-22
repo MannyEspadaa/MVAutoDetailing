@@ -1,0 +1,22 @@
+{
+  "redOnBlack": {
+    "fg": "rgb(255, 77, 82)",
+    "bg": "rgb(32, 18, 21)",
+    "ratio": 5.55
+  },
+  "whiteOnRed": {
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(216, 30, 36)",
+    "ratio": 5.08
+  },
+  "greyOnBlack": {
+    "fg": "rgb(181, 181, 181)",
+    "bg": "rgb(45, 13, 14)",
+    "ratio": 8.71
+  },
+  "blackOnWhite": {
+    "fg": "rgb(228, 225, 230)",
+    "bg": "rgb(27, 27, 30)",
+    "ratio": 13.27
+  }
+}

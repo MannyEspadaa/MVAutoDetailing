@@ -1,0 +1,16 @@
+{
+  "method": "rAF intervals while wheel-scrolling the whole homepage at 1440×900 (Playwright Chromium); a gap over 25 ms means a frame missed its 16.7 ms vsync slot (gaps are whole vsyncs: 16.7, 33.3, ...)",
+  "frames": 199,
+  "medianMs": 16.7,
+  "p95Ms": 16.7,
+  "maxMs": 16.8,
+  "over25Ms": 0,
+  "missedFrames": [],
+  "longAnimationFrames": [],
+  "passes": [
+    {
+      "frames": 199,
+      "missed": []
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+Auto detailing web system: requirements and use cases
+Dec 11, 2026 · @Manny
+Overview and scope
+The system lets customers browse detailing services, book and pay online, and track their vehicles and appointments, while staff run bookings, schedules, payments and content from one admin dashboard. It has three parts: a public homepage with scroll-driven animation, a logged-in customer dashboard, and an admin dashboard. The visual theme is red, black and white across all three.
+Goals
+	•	Turn site visitors into booked appointments with as few steps as possible.
+	•	Cut phone and message back-and-forth by letting customers book, reschedule and pay themselves.
+	•	Give the owner one place to see the day's jobs, revenue and customers.
+	•	Present the business as premium through the visual design and motion.
+In scope: service catalog, online booking, customer accounts, vehicle profiles, payments and deposits, notifications, reviews, before/after gallery, staff scheduling, reporting, content management.
+Out of scope for version 1: native mobile apps, inventory purchasing from suppliers, payroll, and a multi-location franchise setup.
+Actors and roles
+Five actors use the system; three of them sign in to a dashboard.
+Actor
+Signs in?
+What they do
+Visitor
+No
+Browses services, prices, gallery and reviews; starts a booking; contacts the business
+Customer
+Yes, customer dashboard
+Books, reschedules, cancels, pays, manages vehicles, leaves reviews, redeems rewards
+Admin (owner)
+Yes, admin dashboard, full access
+Manages everything: services, pricing, staff, bookings, payments, content, reports, settings
+Staff / detailer
+Yes, admin dashboard, limited
+Sees assigned jobs, updates job status, uploads before/after photos, adds job notes
+System
+n/a
+Sends reminders and confirmations, processes payments, enforces availability rules
+Access is role-based: a staff account never sees revenue reports, pricing settings or other staff members' data unless the admin grants it.
+Functional requirements: public homepage
+The homepage is a single long scrolling page that ends in a booking call to action, plus a few supporting pages. IDs (FR-H) are used by the use cases below.
+ID
+Requirement
+Priority
+FR-H1
+Hero section with a full-width car image or short video, the business name, a one-line promise, and a "Book now" button visible without scrolling
+Must
+FR-H2
+Services section listing each package (for example Exterior, Interior, Full detail, Ceramic coating, Paint correction) with starting price, duration and what is included
+Must
+FR-H3
+Price varies by vehicle size (sedan, SUV, truck, van); visitor can switch vehicle type and see prices update
+Must
+FR-H4
+Before/after gallery with a drag slider comparing the same car
+Must
+FR-H5
+Customer reviews section pulled from approved reviews in the system, with star rating
+Must
+FR-H6
+"How it works" section: choose service, pick a time, drop off or mobile visit, drive away clean
+Should
+FR-H7
+Add-ons shown on service cards (pet hair removal, engine bay, headlight restoration, odor removal)
+Should
+FR-H8
+Service area and location: address, map, hours, and whether mobile detailing is offered
+Must
+FR-H9
+Contact form and click-to-call / click-to-text buttons
+Must
+FR-H10
+FAQ section (weather policy, how long it takes, what to remove from the car, payment methods)
+Should
+FR-H11
+Sticky header with logo, section links, Sign in and Book now; collapses to a menu on mobile
+Must
+FR-H12
+Gift card and membership plan pages
+Could
+FR-H13
+Guest booking without an account, with an option to create one at the end
+Should
+FR-H14
+Footer with social links, policies (cancellation, privacy, terms) and hours
+Must
+Functional requirements: customer dashboard
+The customer dashboard opens on the next appointment and a one-tap rebook; everything else sits one click away.
+ID
+Requirement
+Priority
+FR-C1
+Register and sign in with email and password, with email verification and password reset; Google sign-in optional
+Must
+FR-C2
+Profile: name, phone, email, default address for mobile service, notification preferences (email, SMS)
+Must
+FR-C3
+Garage: add, edit and remove vehicles (make, model, year, color, size class, plate, photo)
+Must
+FR-C4
+Booking wizard: vehicle, service, add-ons, location (shop or mobile address), date and time from live availability, notes, review and pay
+Must
+FR-C5
+Show the total price, deposit due now and balance due at the visit before confirming
+Must
+FR-C6
+Upcoming appointments with status (Booked, Confirmed, In progress, Ready for pickup, Completed, Cancelled)
+Must
+FR-C7
+Reschedule or cancel up to the cutoff set by the admin (for example 24 hours); inside the cutoff, show the fee that applies
+Must
+FR-C8
+Live job progress: status updates and photos posted by staff during the job
+Should
+FR-C9
+Service history per vehicle with dates, services, invoices and before/after photos
+Must
+FR-C10
+Payments: saved cards (stored by the payment provider, not the system), invoices and receipts as PDF
+Must
+FR-C11
+Leave a star rating and review after a completed job; one review per booking
+Must
+FR-C12
+Loyalty points or visit stamps, shown with progress to the next reward; redeem at checkout
+Could
+FR-C13
+Membership plans (for example a monthly wash) with renew, pause and cancel
+Could
+FR-C14
+Rebook a past service in one click, prefilled with the same vehicle and options
+Should
+FR-C15
+Notification centre listing confirmations, reminders and promotions
+Should
+FR-C16
+Delete account and download personal data
+Must
+Functional requirements: admin dashboard
+The admin dashboard opens on today: the day's jobs, who is assigned, what is unpaid, and today's revenue.
+ID
+Requirement
+Priority
+FR-A1
+Overview page: today's and this week's bookings, revenue, new customers, average rating, jobs in progress
+Must
+FR-A2
+Calendar of all bookings by day, week and month, filterable by staff member and service; drag a booking to move it
+Must
+FR-A3
+Create, edit, confirm, reschedule and cancel bookings, including phone and walk-in bookings entered by staff
+Must
+FR-A4
+Availability rules: business hours, closed days, slots per hour, buffer time between jobs, how far ahead customers can book
+Must
+FR-A5
+Service catalog management: add, edit, hide services and add-ons; price per vehicle size; duration; description; photos
+Must
+FR-A6
+Staff management: create staff accounts, set roles and permissions, set working hours and days off, assign jobs
+Must
+FR-A7
+Job board for staff: list of assigned jobs, a checklist per service, status updates, photo upload, notes
+Must
+FR-A8
+Customer records: contact details, vehicles, booking history, total spend, notes (for example "ceramic coated, no harsh chemicals")
+Must
+FR-A9
+Payments: record deposits, balances, cash and card payments, refunds; mark invoices paid or outstanding
+Must
+FR-A10
+Reports: revenue by day, week and month; revenue by service; bookings by staff; cancellation rate; repeat-customer rate; export to CSV
+Must
+FR-A11
+Review moderation: approve, hide or reply to reviews before they show on the homepage
+Should
+FR-A12
+Content management: edit hero text and image, gallery photos, FAQ, policies and hours without a developer
+Should
+FR-A13
+Promotions: discount codes with amount or percent, expiry date and usage limit
+Should
+FR-A14
+Message templates for confirmation, reminder, ready-for-pickup and review request messages
+Should
+FR-A15
+Audit log of who changed a booking, price or payment and when
+Should
+FR-A16
+Business settings: name, logo, tax rate, deposit amount, cancellation cutoff and fee, payment provider keys
+Must
+Visual theme and scroll animation
+Black is the base, white carries the text, and red is kept for action and emphasis so that it stays striking.
+Colour use
+Role
+Colour
+Where
+Background (public site)
+Near-black, about #0B0B0C, with a slightly lighter #161618 for cards
+Homepage sections, header, footer
+Primary text
+White #FFFFFF; secondary text light grey #B5B5B5
+Headings, body copy
+Accent
+Red, about #D7141A; a darker #A30F14 for hover and pressed states
+Book now buttons, active links, prices, key numbers, focus rings
+Light surfaces
+White with black text
+Customer and admin dashboards (easier for long data work), invoices
+Status colours
+Green for completed, amber for pending, red for cancelled or overdue
+Dashboard badges only
+	•	Red text on black and white text on red must both meet WCAG AA contrast (4.5:1 for body text); check the exact red before locking it.
+	•	Red never fills large areas behind long text; it is for buttons, lines, badges and highlights.
+	•	One display typeface for headings (a bold condensed sans suits automotive) and one plain sans for body and data.
+Scroll motion (homepage)
+ID
+Requirement
+UI-M1
+Hero: the car image slowly scales or pans as the page loads; headline and button fade up in sequence
+UI-M2
+Sections reveal as they enter the viewport: fade and rise about 24 to 40 px over 400 to 700 ms, ease-out
+UI-M3
+Service cards stagger in one after another, about 80 ms apart
+UI-M4
+Parallax on large photos: background moves slower than the foreground
+UI-M5
+A red line or progress bar that draws itself as the user scrolls through "How it works"
+UI-M6
+Stats (cars detailed, years in business, rating) count up once when they come into view
+UI-M7
+Before/after slider can auto-sweep once when it appears, then responds to drag
+UI-M8
+Header shrinks and gains a solid black background after the first scroll
+UI-M9
+Buttons and cards respond to hover with a short lift or red underline, 150 to 200 ms
+UI-M10
+Every animation is turned off or reduced when the user's system has "reduce motion" set
+Dashboard motion stays light: page transitions under 200 ms, skeleton placeholders while data loads, and a short highlight when a row or status changes. No parallax or scroll reveals inside dashboards, where people are working.
+Suggested tools: GSAP with ScrollTrigger or Framer Motion for scroll effects, and Lenis for smooth scrolling if wanted.
+Non-functional requirements
+The animated homepage must still load fast on a phone, and no card number ever touches the system's own database.
+ID
+Area
+Requirement
+NFR-1
+Performance
+Homepage Largest Contentful Paint under 2.5 s on a mid-range phone over 4G; animations hold 60 fps by using transform and opacity only
+NFR-2
+Performance
+Images served in WebP or AVIF, sized per screen, lazy-loaded below the fold; hero video under about 3 MB with a still poster image
+NFR-3
+Responsive
+Works from 360 px phones to wide desktops; the booking wizard is fully usable on a phone
+NFR-4
+Browsers
+Current Chrome, Safari (including iOS), Edge and Firefox
+NFR-5
+Security
+HTTPS everywhere; passwords hashed with bcrypt or Argon2; sessions expire; rate limiting on sign-in and booking
+NFR-6
+Security
+Card payments handled by a PCI-compliant provider (for example Stripe or Square); the system stores only provider tokens
+NFR-7
+Security
+Role-based access checked on the server for every admin and staff action
+NFR-8
+Reliability
+No double booking: a slot is locked while a customer completes checkout and released after a timeout
+NFR-9
+Reliability
+Daily database backups kept for at least 30 days
+NFR-10
+Accessibility
+WCAG 2.1 AA: keyboard navigation, visible focus, alt text on gallery images, labels on all form fields, reduced-motion support
+NFR-11
+Privacy
+Privacy policy, cookie consent where required, data export and deletion on request
+NFR-12
+SEO
+Server-rendered pages, page titles and descriptions, local-business structured data, sitemap
+NFR-13
+Usability
+A new customer can book in under 3 minutes and in no more than 6 steps
+NFR-14
+Maintainability
+The owner can change services, prices, photos and text from the admin dashboard without code changes
+Use cases
+Twenty use cases cover the system; the six that carry the business are written out in full below the list.
+ID
+Use case
+Primary actor
+Requirements
+UC-01
+Browse services and prices
+Visitor
+FR-H2, FR-H3, FR-H7
+UC-02
+View gallery and reviews
+Visitor
+FR-H4, FR-H5
+UC-03
+Send a contact enquiry
+Visitor
+FR-H9
+UC-04
+Register an account
+Visitor
+FR-C1
+UC-05
+Sign in and reset password
+Customer, Staff, Admin
+FR-C1
+UC-06
+Add a vehicle to the garage
+Customer
+FR-C3
+UC-07
+Book an appointment
+Customer or Visitor
+FR-C4, FR-C5, FR-H13
+UC-08
+Reschedule or cancel an appointment
+Customer
+FR-C7
+UC-09
+Track a job in progress
+Customer
+FR-C8
+UC-10
+Pay a balance and download an invoice
+Customer
+FR-C10
+UC-11
+Leave a review
+Customer
+FR-C11
+UC-12
+Redeem loyalty reward
+Customer
+FR-C12
+UC-13
+Manage services and pricing
+Admin
+FR-A5
+UC-14
+Manage bookings on the calendar
+Admin
+FR-A2, FR-A3
+UC-15
+Set availability and business hours
+Admin
+FR-A4
+UC-16
+Manage staff and assign jobs
+Admin
+FR-A6
+UC-17
+Complete an assigned job
+Staff
+FR-A7
+UC-18
+Record a payment or refund
+Admin
+FR-A9
+UC-19
+View and export reports
+Admin
+FR-A10
+UC-20
+Moderate reviews and edit site content
+Admin
+FR-A11, FR-A12
+UC-07 Book an appointment
+	•	Actor: Customer (or Visitor as guest)
+	•	Precondition: At least one service is active and the shop has open slots.
+	•	Main flow:
+	•	Customer clicks Book now on the homepage or dashboard.
+	•	Customer picks a saved vehicle, or enters make, model and size class.
+	•	Customer picks a service and any add-ons; the price updates for the vehicle size.
+	•	Customer chooses shop drop-off or mobile service and enters an address if mobile.
+	•	System shows open dates and times that fit the service duration and staff availability.
+	•	Customer picks a slot; System holds it for 10 minutes.
+	•	Customer reviews the summary and pays the deposit through the payment provider.
+	•	System creates the booking as Booked, sends a confirmation by email and SMS, and shows it in the admin calendar.
+	•	Alternate flows:
+	•	5a. No slots in the chosen week: System offers the next available dates.
+	•	6a. Hold expires before payment: System releases the slot and asks the customer to pick again.
+	•	7a. Payment fails: System keeps the hold, shows the error, and lets the customer retry or use another card.
+	•	7b. Guest user: System asks for name, email and phone, then offers to create an account after confirmation.
+	•	Postcondition: A paid-deposit booking exists, the slot is no longer offered, and a reminder is scheduled for 24 hours before.
+UC-08 Reschedule or cancel an appointment
+	•	Actor: Customer
+	•	Precondition: Customer is signed in and has a booking in Booked or Confirmed status.
+	•	Main flow:
+	•	Customer opens the booking from Upcoming appointments.
+	•	Customer chooses Reschedule and picks a new open slot, or chooses Cancel.
+	•	System checks the cancellation cutoff.
+	•	System updates the booking, frees the old slot, notifies the customer and the assigned staff member.
+	•	Alternate flows:
+	•	3a. Inside the cutoff: System shows the fee and asks the customer to confirm; the fee is kept from the deposit.
+	•	3b. Cancelled outside the cutoff: System refunds the deposit to the original card.
+	•	Postcondition: The booking shows the new time, or shows Cancelled with any refund or fee recorded.
+UC-14 Manage bookings on the calendar
+	•	Actor: Admin
+	•	Main flow:
+	•	Admin opens the calendar in day or week view.
+	•	Admin filters by staff member or service.
+	•	Admin opens a booking to confirm it, assign staff, or edit details.
+	•	Admin drags a booking to a new time; System checks for conflicts and asks to notify the customer.
+	•	Admin adds a phone or walk-in booking directly in an empty slot.
+	•	Alternate flows:
+	•	4a. The new time clashes with another job or the staff member's time off: System blocks the move and says why.
+	•	Postcondition: The calendar, customer dashboard and staff job board all show the change.
+UC-17 Complete an assigned job
+	•	Actor: Staff
+	•	Precondition: The booking is assigned to this staff member and is Confirmed.
+	•	Main flow:
+	•	Staff opens today's jobs on the job board.
+	•	Staff uploads before photos and marks the job In progress; the customer is notified.
+	•	Staff works through the service checklist and adds notes (for example scratches found on arrival).
+	•	Staff uploads after photos and marks the job Ready for pickup; the customer is notified.
+	•	Admin or staff records the balance payment and marks the job Completed.
+	•	System sends the invoice and, a few hours later, a review request.
+	•	Alternate flows:
+	•	3a. Extra work needed (for example heavy pet hair): staff adds an add-on; System sends the new total to the customer to approve.
+	•	Postcondition: The job is Completed, photos appear in the customer's service history, and payment is recorded.
+UC-13 Manage services and pricing
+	•	Actor: Admin
+	•	Main flow:
+	•	Admin opens Services and clicks Add service, or opens an existing one.
+	•	Admin enters name, description, what is included, duration, photos, and a price for each vehicle size.
+	•	Admin attaches available add-ons and sets the service Active or Hidden.
+	•	System saves it and updates the homepage services section and the booking wizard.
+	•	Alternate flows:
+	•	4a. Price changed on a service with future bookings: existing bookings keep their original price.
+	•	Postcondition: Visitors see the new or changed service at once.
+UC-19 View and export reports
+	•	Actor: Admin
+	•	Main flow:
+	•	Admin opens Reports and picks a date range.
+	•	System shows revenue over time, revenue by service, bookings by staff member, cancellation rate and repeat-customer rate.
+	•	Admin exports any report as CSV.
+	•	Postcondition: None; reports are read-only.
+Booking status lifecycle
+
+booking status lifecycle · 6 statuses
+Every use case that touches a booking moves it along this line; only Booked and Confirmed bookings can be cancelled or rescheduled.
+Core data entities
+Twelve entities hold the system's data; Booking is the centre that links customer, vehicle, services, staff and payments.
+Entity
+Key fields
+User
+id, name, email, phone, password hash, role (customer, staff, admin), created date
+Vehicle
+id, owner (User), make, model, year, color, size class, plate, photo
+Service
+id, name, description, inclusions, duration, active flag, photos
+ServicePrice
+service, vehicle size class, price
+AddOn
+id, name, price, extra duration
+Booking
+id, customer, vehicle, service, add-ons, location type, address, start time, end time, status, assigned staff, total, deposit, notes
+JobUpdate
+booking, staff, status, note, photos (before or after), timestamp
+Payment
+booking, amount, type (deposit, balance, refund), method, provider reference, status, date
+Review
+booking, customer, rating 1 to 5, text, approved flag, admin reply
+StaffSchedule
+staff, weekday, start, end, days off
+Promotion
+code, discount type, amount, expiry, usage limit, times used
+Notification
+user, channel (email, SMS), template, sent time, status
+Open questions for the owner
+	•	☐ Shop only, mobile only, or both? Mobile service needs a service-area limit and travel time between jobs.
+	•	☐ Deposit: a fixed amount or a percentage, and is it refundable outside the cutoff?
+	•	☐ How many detailers work at once? This sets how many bookings a time slot can hold.
+	•	☐ Which payment provider: Stripe, Square, or another the business already uses?
+	•	☐ Is SMS needed at launch? It adds a per-message cost (for example Twilio).
+	•	☐ Loyalty and memberships at launch, or in a second phase?
+	•	☐ Is there an existing logo and brand red, or should the exact red be chosen now?
